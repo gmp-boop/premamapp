@@ -1,0 +1,38 @@
+{
+ "name": "Premamapp",
+ "short_name": "Premamapp",
+ "description": "Diario della gravidanza: visite, esami, referti e spese. I dati restano solo sul dispositivo.",
+ "lang": "it",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F3F6F8",
+ "theme_color": "#FFFFFF",
+ "categories": [
+  "health",
+  "medical",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; frame-src blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Premamapp">
+<meta name="format-detection" content="telephone=no">
+<title>Premamapp</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+
+:root{
+  --navy:#14313F;--navy2:#21485C;--ink:#1B1B1B;--muted:#5B6770;--line:#E1E7EB;--bg:#F3F6F8;--card:#FFFFFF;
+  --t1:#DCEAF2;--t1f:#14313F;--t2:#F7DDB8;--t2f:#4A2C06;--t3:#2F5D7C;--t3f:#FFFFFF;
+  --sand:#F7DDB8;--cream:#FFF6EA;--acc:#B33A0A;--accbg:#FDEBDD;--ok:#1F6B45;--okbg:#E3F3EA;
+  --r:16px;--shadow:0 1px 2px rgba(20,49,63,.06),0 4px 16px rgba(20,49,63,.06)
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* app bar */
+.appbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.4) blur(8px)}
+.appbar-in{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;flex:none}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-size:21px;line-height:1.1;color:var(--navy);letter-spacing:-.3px}
+.brand span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.savebox{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.savebtn{display:inline-flex;align-items:center;gap:8px;border:1px solid #C9D3DA;background:#fff;color:var(--navy);border-radius:999px;padding:9px 16px;font-weight:700;min-height:44px}
+.savebtn:hover{background:#EEF3F6}
+.savebtn.dirty{background:var(--acc);border-color:var(--acc);color:#fff}
+.savebtn.dirty:hover{background:#952F07}
+.savestate{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;max-width:300px;text-align:right}
+.savestate.dirty{color:var(--acc);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.savestate.dirty .dot{background:var(--acc)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid #C9D3DA;background:#fff;color:var(--navy);display:inline-flex;align-items:center;justify-content:center}
+.iconbtn:hover{background:#EEF3F6}
+
+/* tabs */
+.tabs{max-width:1120px;margin:0 auto;padding:12px 20px 0;display:flex;gap:6px}
+.tab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--muted);font-weight:600;padding:10px 16px;border-radius:999px;min-height:44px}
+.tab:hover{background:#E7EDF1;color:var(--navy)}
+.tab[aria-current="page"]{background:var(--navy);color:#fff}
+.view{max-width:1120px;margin:0 auto;padding:18px 20px 110px}
+.fab{position:fixed;right:24px;bottom:24px;z-index:25;display:inline-flex;align-items:center;gap:10px;height:58px;padding:0 22px 0 18px;border-radius:999px;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(20,49,63,.3)}
+.fab:hover{background:#0D2430}
+.fab svg.i{width:26px;height:26px;stroke-width:2.2}
+
+/* cards & generic */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 12px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h2 .ic{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:#EEF3F6;color:var(--navy)}
+.card h2 .ic svg.i{width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);font-size:14px;padding:18px 8px}
+.empty .bubble{width:56px;height:56px;border-radius:18px;background:#EEF3F6;color:var(--navy2);display:flex;align-items:center;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #C9D3DA;background:#fff;color:var(--navy);padding:9px 16px;border-radius:12px;font-weight:600;min-height:44px}
+.btn:hover{background:#EEF3F6}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{background:#0D2430}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13.5px;border-radius:10px}
+.btn.sm svg.i{width:17px;height:17px}
+.btn.danger{color:#9B1C1C;border-color:#EBC5C5}
+.btn.danger:hover{background:#FCEEEE}
+.btn.link{border-color:transparent;background:transparent;padding-left:6px;padding-right:6px}
+
+/* hero */
+.hero{background:var(--cream);border:1px solid #F1DFC6;border-radius:22px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;position:relative;overflow:hidden}
+.hero-txt{flex:1 1 340px;min-width:0;position:relative}
+.hero-kicker{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#8A5A1F;text-transform:uppercase;letter-spacing:.5px}
+.hero h1{margin:4px 0 4px;font-size:30px;line-height:1.15;color:var(--navy);letter-spacing:-.4px}
+.hero p{margin:0;color:#4A4A4A}
+.ring{flex:none;width:150px;height:150px;position:relative}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .center b{font-size:30px;color:var(--navy);line-height:1}
+.ring .center span{font-size:12px;color:var(--muted);margin-top:4px}
+.progress{margin-top:16px}
+.pbar{position:relative;display:flex;height:12px;border-radius:999px;overflow:hidden;background:#EDE3D4}
+.pbar i{display:block;height:100%}
+.pmark{position:absolute;top:-5px;width:4px;height:22px;border-radius:2px;background:var(--acc);box-shadow:0 0 0 2px #fff}
+.plabels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:#fff;border:1px solid #F1DFC6;border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:20px;color:var(--navy)}
+.stat span{font-size:12.5px;color:var(--muted)}
+svg.feet{width:30px;height:30px;color:#D9AE78;fill:currentColor;stroke:none}
+.countline{display:none;margin-top:8px;font-weight:700;color:var(--navy)}
+.savehint{display:flex;gap:12px;align-items:center;background:var(--accbg);border:1px solid #F3C9AE;color:#6B2405;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+.savehint .btn{margin-left:auto}
+
+/* entries */
+.upitem{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #EEF1F3}
+.upitem:first-child{border-top:0;padding-top:0}
+.datebox{width:52px;flex:none;border-radius:12px;background:#EEF3F6;text-align:center;padding:6px 0;line-height:1.1}
+.datebox b{display:block;font-size:19px;color:var(--navy)}
+.datebox span{font-size:11.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tico{width:36px;height:36px;flex:none;border-radius:11px;display:inline-flex;align-items:center;justify-content:center}
+.tico svg.i{width:19px;height:19px}
+.entry{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;display:flex;gap:12px}
+.entry + .entry{margin-top:10px}
+.e-main{flex:1;min-width:0}
+.e-top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:var(--muted)}
+.tag{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;padding:2px 8px;border-radius:6px}
+.amount{margin-left:auto;font-weight:700;color:var(--ink);font-size:14px}
+.e-title{font-weight:700;font-size:16px;margin-top:3px;overflow-wrap:anywhere}
+.e-place{font-size:13.5px;color:#3A3A3A;display:flex;gap:5px;align-items:center}
+.e-place svg.i{width:15px;height:15px;color:var(--muted)}
+.e-notes{font-size:14px;white-space:pre-wrap;margin-top:6px;color:#2A2A2A;overflow-wrap:anywhere}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid #C9D3DA;border-radius:10px;padding:5px 10px;background:#F7FAFB;color:var(--navy);max-width:100%;min-height:36px}
+.fchip:hover{background:#EAF1F5}
+.fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.fchip svg.i{width:16px;height:16px}
+.e-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+
+/* calendar */
+.cal{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.trihead{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--navy);background:#F5F8FA;border-bottom:1px solid var(--line)}
+.trihead i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.wk{border-bottom:1px solid var(--line)}
+.wk:last-child{border-bottom:0}
+.wk-head{display:flex;align-items:center;gap:12px;width:100%;padding:9px 16px;background:#fff;border:0;text-align:left;min-height:58px}
+.wk-head:hover{background:#FAFBFC}
+.wk.current .wk-head{background:#FFF7EE;box-shadow:inset 4px 0 0 var(--acc)}
+.badge{width:46px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.tri1{background:var(--t1);color:var(--t1f)}.tri2{background:var(--t2);color:var(--t2f)}.tri3{background:var(--t3);color:var(--t3f)}
+.dates{width:122px;flex:none;display:flex;flex-direction:column}
+.dates b{font-size:14px;white-space:nowrap}
+.dates small{font-size:12.5px;color:var(--muted)}
+.chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center}
+.note{font-size:12.5px;font-weight:700;color:var(--acc)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border-radius:999px;padding:3px 10px 3px 6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill svg.i{width:14px;height:14px}
+svg.chev{width:18px;height:18px;color:#8A949B;transition:transform .15s}
+.wk.open .chev{transform:rotate(90deg)}
+.wk-body{padding:6px 16px 16px 74px;background:#FBFCFD}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:#333;margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.calhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
+.calhead h1,.sechead h1{margin:0;font-size:24px;color:var(--navy);letter-spacing:-.3px}
+.calhead p,.sechead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.sechead{margin-bottom:14px}
+
+/* archive */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #C9D3DA;border-radius:12px;padding:0 12px;min-height:44px}
+.search input{border:0;outline:0;flex:1;min-width:0;background:transparent;min-height:42px}
+.search:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px #D6E4EC}
+.fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #C9D3DA;background:#fff;border-radius:999px;padding:6px 12px 6px 8px;font-size:13.5px;font-weight:600;min-height:38px;color:#33424B}
+.fbtn svg.i{width:16px;height:16px}
+.fbtn[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.monthlbl{font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+
+/* files */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.fthumb{height:120px;background:#F1F5F8;display:flex;align-items:center;justify-content:center;color:var(--navy2);border:0;width:100%;padding:0}
+.fthumb img{width:100%;height:100%;object-fit:cover}
+.fthumb svg.i{width:42px;height:42px;stroke-width:1.4}
+.fbody{padding:10px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.fbody b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbody span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fact{display:flex;gap:6px;padding:0 12px 12px}
+
+/* guide */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.gcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.gcard .gic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.gcard .gic svg.i{width:26px;height:26px}
+.gcard h3{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.gcard ol,.gcard ul{margin:0;padding-left:20px}
+.gcard li{margin:5px 0;font-size:14.5px}
+.gcard p{margin:6px 0;font-size:14.5px}
+.kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#EEF3F6;border:1px solid #D3DDE3;border-radius:6px;padding:1px 6px}
+.callout{border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.callout.warn{background:var(--accbg);color:#6B2405}
+.callout.info{background:#E8F1F6;color:#183F52}
+
+/* dialogs */
+dialog{border:0;border-radius:20px;padding:0;width:min(620px,94vw);box-shadow:0 24px 70px rgba(0,0,0,.28);color:var(--ink)}
+dialog::backdrop{background:rgba(20,49,63,.5)}
+.dlg-h{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dlg-h h2{margin:0;font-size:19px;color:var(--navy)}
+.dlg-h .iconbtn{margin-left:auto;width:40px;height:40px}
+.dlg-b{padding:18px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-height:68vh;overflow:auto}
+.full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:700;color:#33424B}
+.f input,.f textarea{border:1px solid #C9D3DA;border-radius:12px;padding:9px 12px;font-weight:400;background:#fff;min-height:44px;color:var(--ink)}
+.f input:focus,.f textarea:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px #D6E4EC}
+.f textarea{min-height:96px;resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);font-weight:400}
+.weekhint{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--navy);background:#EEF3F6;border-radius:999px;padding:4px 12px;justify-self:start}
+fieldset{border:0;margin:0;padding:0}
+legend.f{font-size:13.5px;font-weight:700;color:#33424B;margin-bottom:6px;padding:0}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types label{position:relative}
+.types input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.types span{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #D3DDE3;border-radius:12px;padding:7px 12px 7px 8px;font-size:13.5px;font-weight:600;background:#fff;min-height:42px}
+.types span .tico{width:28px;height:28px;border-radius:8px}
+.types span .tico svg.i{width:16px;height:16px}
+.types input:checked + span{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.types input:focus-visible + span{outline:3px solid #9CC0D4;outline-offset:2px}
+.drop{border:2px dashed #B9C8D2;border-radius:16px;padding:18px;text-align:center;background:#F8FBFC;color:#33424B;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.drop.over{border-color:var(--navy);background:#EAF2F7}
+.drop .bubble{width:52px;height:52px;border-radius:16px;background:#E3EEF6;color:var(--navy);display:flex;align-items:center;justify-content:center}
+.drop .bubble svg.i{width:26px;height:26px}
+.drop b{font-size:14.5px}
+.flist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.frow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px;font-size:13.5px;background:#fff}
+.frow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .x{width:34px;height:34px;border-radius:8px;border:0;background:transparent;color:#9B1C1C;display:inline-flex;align-items:center;justify-content:center}
+.frow .x:hover{background:#FCEEEE}
+.frow.del{opacity:.5;text-decoration:line-through}
+.dlg-f{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.dlg-f .msg{margin-right:auto;font-size:13.5px;color:var(--acc);font-weight:600}
+.welcome .dlg-b{display:block}
+.wsteps{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.wstep{display:flex;gap:12px;align-items:flex-start}
+.wstep .gic{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center}
+.wstep b{display:block;color:var(--navy)}
+.wstep span{font-size:14px;color:#3A3A3A}
+.whead{display:flex;align-items:center;gap:14px}
+.whead .logo{width:64px;height:64px}
+.whead h2{margin:0;font-size:24px;color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .2s;z-index:60;max-width:90vw;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* mobile */
+@media (max-width:760px){
+  .appbar-in{padding:8px 14px}
+  .logo{width:40px;height:40px}
+  .brand b{font-size:19px}
+  .savestate{display:none}
+  .savebtn{padding:8px 12px}
+  .savebtn .lbl{display:none}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);justify-content:space-around;gap:0;max-width:none}
+  .tab{flex-direction:column;gap:2px;font-size:11.5px;padding:6px 4px;border-radius:12px;flex:1;min-height:52px}
+  .tab[aria-current="page"]{background:#E7EEF3;color:var(--navy)}
+  .view{padding:14px 14px 150px}
+  .fab{bottom:calc(84px + env(safe-area-inset-bottom));right:16px;width:58px;padding:0;justify-content:center}
+  .fab .lbl{display:none}
+  .hero{padding:18px}
+  .hero h1{font-size:25px}
+  .ring{display:none}
+  .countline{display:block}
+  .wk-body{padding-left:16px}
+  .dates{width:104px}
+  .dlg-b{grid-template-columns:1fr}
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:94vh}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat b{font-size:17px}
+}
+
+/* print: A4 */
+#print{display:none}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .appbar,.tabs,.view,.fab,dialog,.toast{display:none!important}
+  #print{display:block}
+  .pg{width:794px;height:1118px;overflow:hidden;padding:40px;display:flex;flex-direction:column;font-size:12px;color:#1B1B1B;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pg h1{margin:0;font-size:28px;color:var(--navy)}
+  .pfacts{font-size:13px;margin-top:6px}
+  .plegend{display:flex;gap:14px;font-size:12px;margin-top:8px}
+  .plegend span{display:inline-flex;align-items:center;gap:6px}
+  .pcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;margin-top:14px}
+  .pch{display:flex;justify-content:space-between;align-items:flex-end;height:22px;border-bottom:1.5px solid var(--navy);font-weight:600;color:var(--navy)}
+  .pr{display:flex;gap:8px;height:40px;border-bottom:1px solid #D4D4D4}
+  .pb{width:40px;height:30px;margin:5px 0;font-size:14px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+  .pd{width:104px;flex:none;display:flex;flex-direction:column;justify-content:center}
+  .pd b{font-size:12.5px;white-space:nowrap}
+  .pd small{font-size:12px;color:#5E5E5E}
+  .pw{flex:1;min-width:0;border-left:1px dashed #C8C8C8;padding:3px 0 0 6px;font-size:11px;line-height:13px;overflow:hidden}
+  .pw .note{font-size:11px}
+  .pfoot{margin-top:10px;font-size:11.5px;color:#555}
+}
+
+/* premamapp additions */
+.notice{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#3A4750;background:#EEF3F6;border-radius:12px;padding:10px 12px;margin-top:16px}
+.notice svg.i{width:18px;height:18px;margin-top:1px}
+.setup{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 20px}
+.setup .logo{width:72px;height:72px}
+.setup h1{margin:6px 0 0;font-size:26px;color:var(--navy)}
+.setup p{margin:0;color:var(--muted);max-width:460px}
+.team{display:flex;flex-direction:column;gap:10px}
+.trow{display:flex;align-items:center;gap:12px}
+.trow .tico{background:#EEF3F6;color:var(--navy)}
+.trow b{display:block;font-size:14.5px}
+.trow span{font-size:13px;color:var(--muted)}
+.trow .grow{flex:1;min-width:0}
+.call{display:inline-flex;align-items:center;gap:6px;border:1px solid #C9D3DA;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--navy);text-decoration:none;min-height:38px;white-space:nowrap}
+.call:hover{background:#EEF3F6}
+.call svg.i{width:16px;height:16px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;font-size:14.5px}
+.kv span{color:var(--muted)}
+.kv b{text-align:right}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;color:#33424B;cursor:pointer}
+.check input{width:20px;height:20px;min-height:0;margin:1px 0 0;accent-color:#14313F;flex:none}
+.check small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+.calc{grid-column:1/-1;background:var(--cream);border:1px solid #F1DFC6;border-radius:14px;padding:12px 14px;font-size:14px;color:#3A3A3A;min-height:48px}
+.calc b{color:var(--navy)}
+.calc.err{background:var(--accbg);border-color:#F3C9AE;color:#6B2405}
+.sect{grid-column:1/-1;font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.sect:first-child{margin-top:0;padding-top:0;border-top:0}
+.f input[type=tel]{min-height:44px}
+.danger-zone{border-color:#F0D2D2}
+
+/* pwa additions */
+.appbar{padding-top:env(safe-area-inset-top)}
+.okstate{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ok);font-weight:600;white-space:nowrap}
+.okstate svg.i{width:16px;height:16px}
+.okstate.busy{color:var(--muted)}
+.okstate.err{color:var(--acc)}
+.banner{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:14px}
+.banner.install{background:#E8F1F6;border:1px solid #C6DCE8;color:#183F52}
+.banner.backup{background:var(--accbg);border:1px solid #F3C9AE;color:#6B2405}
+.banner .bic{width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.banner b{display:block;margin-bottom:2px}
+.banner .bx{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center}
+.sharei{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+.viewer{width:min(900px,96vw)}
+.viewer .vb{padding:0;background:#F1F5F8;display:flex;align-items:center;justify-content:center;min-height:240px;max-height:72vh;overflow:auto}
+.viewer img{max-width:100%;max-height:72vh;display:block}
+.viewer iframe{width:100%;height:72vh;border:0;background:#fff}
+.viewer .vmsg{padding:40px 20px;text-align:center;color:var(--muted)}
+.pwd .dlg-b{grid-template-columns:1fr}
+.pwd .f input{font-size:16px}
+@media (max-width:760px){
+  input,select,textarea{font-size:16px!important}
+  .okstate span{display:none}
+  .banner{flex-wrap:wrap}
+  .banner .bx{margin-left:52px}
+  .view{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+@media (display-mode: standalone){ .banner.install{display:none!important} }
+@media (hover:none){ .tab:hover{background:transparent;color:var(--muted)} .tab[aria-current="page"]:hover{background:#E7EEF3;color:var(--navy)} }
+
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-in">
+    <span id="logoSlot"></span>
+    <div class="brand"><b>Premamapp</b><span id="subtitle">Il diario della gravidanza</span></div>
+    <div class="bar-actions">
+      <span class="okstate" id="okState" role="status"></span>
+      <button class="iconbtn" id="btnHelp" type="button" title="Guida" aria-label="Guida"></button>
+      <button class="iconbtn" id="btnPrint" type="button" title="Stampa il calendario A4" aria-label="Stampa il calendario A4"></button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Sezioni"></nav>
+<main class="view" id="view"></main>
+<button class="fab" id="fab" type="button" aria-label="Nuova voce"><span id="fabIco"></span><span class="lbl">Nuova voce</span></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="impFile" accept=".json,.html,.htm,application/json,text/html" class="sr" tabindex="-1">
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" method="dialog" novalidate>
+    <div class="dlg-h"><span class="tico" id="dlgIco" style="background:#EEF3F6;color:#14313F"></span><h2 id="dlgTitle">Nuova voce</h2><button class="iconbtn" type="button" id="btnX" aria-label="Chiudi"></button></div>
+    <div class="dlg-b">
+      <fieldset class="full"><legend class="f">Che cosa vuoi registrare?</legend><div class="types" id="fTypes"></div></fieldset>
+      <label class="f">Data<input type="date" id="fDate" required></label>
+      <label class="f"><span>Ora <span class="hint">(facoltativa)</span></span><input type="time" id="fTime"></label>
+      <span class="weekhint full" id="fWeek"></span>
+      <label class="f full">Titolo<input type="text" id="fTitle" required placeholder="es. Ecografia morfologica" maxlength="140"></label>
+      <label class="f">Luogo / medico<input type="text" id="fPlace" list="placeList" placeholder="es. Consultorio, ostetrica…" maxlength="140"></label>
+      <datalist id="placeList"></datalist>
+      <label class="f"><span>Importo € <span class="hint">(se c'è una fattura)</span></span><input type="text" id="fAmount" inputmode="decimal" placeholder="es. 120,00" maxlength="12"></label>
+      <label class="f full">Note<textarea id="fNotes" placeholder="Esito, indicazioni ricevute, domande per la prossima visita…"></textarea></label>
+      <div class="full">
+        <div style="font-size:13.5px;font-weight:700;color:#33424B;margin-bottom:6px">Allegati <span class="hint">(referti, fatture, ricette, foto)</span></div>
+        <div class="drop" id="drop" role="button" tabindex="0" aria-label="Scegli i file da allegare">
+          <span class="bubble" id="dropIco"></span>
+          <b>Tocca per scattare una foto o scegliere un file</b>
+          <span class="hint">PDF, foto, Word, Excel · max 40 MB ciascuno · le foto grandi vengono ridotte</span>
+        </div>
+        <input type="file" id="fFiles" multiple accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx,.txt" class="sr" tabindex="-1">
+        <div class="flist" id="fList"></div>
+      </div>
+    </div>
+    <div class="dlg-f">
+      <span class="msg" id="fMsg"></span>
+      <button class="btn" type="button" id="btnCancel">Annulla</button>
+      <button class="btn primary" type="submit" id="btnOk">Salva voce</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pdlg" aria-labelledby="pTitle">
+  <form id="pform" method="dialog" novalidate>
+    <div class="dlg-h"><span class="tico" id="pIco" style="background:#FDEBD8;color:#7A3E0B"></span><h2 id="pTitle">La tua gravidanza</h2><button class="iconbtn" type="button" id="pX" aria-label="Chiudi"></button></div>
+    <div class="dlg-b">
+      <div class="sect">Date</div>
+      <label class="f full">Primo giorno dell'ultima mestruazione<input type="date" id="pLmp" required></label>
+      <label class="f full"><span>Data presunta del parto indicata dal medico <span class="hint">(facoltativa, ad es. dopo l'ecografia)</span></span><input type="date" id="pEdd"></label>
+      <label class="check full" id="pUseWrap"><input type="checkbox" id="pUse"><span>Calcola le settimane da questa data<small>Di solito il medico ricalcola le settimane in base all'ecografia. Senza spunta le settimane si contano dall'ultima mestruazione.</small></span></label>
+      <div class="calc" id="pCalc" role="status"></div>
+      <div class="sect">Struttura e medico <span style="text-transform:none;letter-spacing:0;font-weight:500">(facoltativi)</span></div>
+      <label class="f">Struttura (ospedale, clinica, consultorio)<input type="text" id="pHosp" maxlength="120" autocomplete="off"></label>
+      <label class="f">Telefono struttura<input type="tel" id="pHospTel" maxlength="30" autocomplete="off"></label>
+      <label class="f">Medico / ostetrica<input type="text" id="pDoc" maxlength="120" autocomplete="off"></label>
+      <label class="f">Telefono medico / ostetrica<input type="tel" id="pDocTel" maxlength="30" autocomplete="off"></label>
+      <label class="f full">Altre informazioni utili<textarea id="pNote" maxlength="600" placeholder="es. reparto, orari, numero per le urgenze"></textarea></label>
+    </div>
+    <div class="dlg-f">
+      <span class="msg" id="pMsg"></span>
+      <button class="btn" type="button" id="pCancel">Annulla</button>
+      <button class="btn primary" type="submit" id="pOk">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pwdDlg" class="pwd" aria-labelledby="pwdTitle">
+  <form id="pwdForm" method="dialog" novalidate>
+    <div class="dlg-h"><span class="tico" id="pwdIco" style="background:#FCE4EC;color:#86233F"></span><h2 id="pwdTitle">Password del backup</h2><button class="iconbtn" type="button" id="pwdX" aria-label="Chiudi"></button></div>
+    <div class="dlg-b">
+      <p class="small" id="pwdText" style="margin:0"></p>
+      <label class="f">Password<input type="password" id="pwd1" autocomplete="new-password"></label>
+      <label class="f" id="pwd2Wrap">Ripeti la password<input type="password" id="pwd2" autocomplete="new-password"></label>
+    </div>
+    <div class="dlg-f">
+      <span class="msg" id="pwdMsg"></span>
+      <button class="btn" type="button" id="pwdCancel">Annulla</button>
+      <button class="btn primary" type="submit" id="pwdOk">Continua</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="viewer" class="viewer" aria-labelledby="vTitle">
+  <div class="dlg-h"><span class="tico" id="vIco" style="background:#EEF3F6;color:#14313F"></span><h2 id="vTitle" style="font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">File</h2><button class="iconbtn" type="button" id="vX" aria-label="Chiudi"></button></div>
+  <div class="vb" id="vBody"></div>
+  <div class="dlg-f"><button class="btn" type="button" id="vDown"></button><button class="btn primary" type="button" id="vShare"></button></div>
+</dialog>
+
+<dialog id="welcome" class="welcome" aria-labelledby="wTitle">
+  <div class="dlg-b">
+    <div class="whead"><span id="wLogo"></span><div><h2 id="wTitle">Benvenuti in Premamapp</h2><div class="muted">Il diario di visite, esami, referti e spese della gravidanza.</div></div></div>
+    <div class="wsteps" id="wSteps"></div>
+  </div>
+  <div class="dlg-f"><button class="btn" type="button" id="wGuide">Leggi la guida</button><button class="btn primary" type="button" id="wGo">Iniziamo</button></div>
+</dialog>
+
+<div id="print"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- constants ---------- */
+var DAY = 864e5, NWEEKS = 42, TERM = 280, APP_VERSION = '1.0';
+var MS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+var ML = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+var GG = ['dom','lun','mar','mer','gio','ven','sab'];
+var GGL = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+var TYPES = [
+  {k:'Visita', ic:'steth', bg:'#E3EEF6', fg:'#1F4E6B'},
+  {k:'Ecografia', ic:'echo', bg:'#ECE6F6', fg:'#4B3A78'},
+  {k:'Esami / analisi', ic:'tube', bg:'#E3F3EA', fg:'#1F5C3E'},
+  {k:'Appuntamento', ic:'clock', bg:'#FDEBD8', fg:'#7A3E0B'},
+  {k:'Corso / incontro', ic:'people', bg:'#FCE4EC', fg:'#86233F'},
+  {k:'Nota', ic:'note', bg:'#FFF3C4', fg:'#6B5300'},
+  {k:'Altro', ic:'star', bg:'#EEF1F3', fg:'#3A4750'}
+];
+function typeOf(k){ for (var i = 0; i < TYPES.length; i++) if (TYPES[i].k === k) return TYPES[i]; return TYPES[TYPES.length-1]; }
+
+var FOOT = '<path d="M7.2 22c-1.8 0-2.9-1.4-2.9-3.4 0-2.9 1.1-6.6 3.4-6.6 1.8 0 2.6 1.7 2.6 3.6 0 1.4-.5 2.3-.5 3.4 0 .9.4 1.3.4 1.6 0 .9-1.2 1.4-3 1.4z"/><circle cx="8.9" cy="10.2" r="1.15"/><circle cx="6.9" cy="9.7" r=".85"/><circle cx="5.4" cy="10.2" r=".72"/><circle cx="4.3" cy="11.2" r=".62"/>';
+var ICONS = {
+  home:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 17.2s-2.6-1.5-2.6-3.3a1.3 1.3 0 0 1 2.6-.4 1.3 1.3 0 0 1 2.6.4c0 1.8-2.6 3.3-2.6 3.3z"/>',
+  list:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1.2"/><circle cx="4.8" cy="12" r="1.2"/><circle cx="4.8" cy="17.5" r="1.2"/>',
+  clip:'<path d="M20.5 11.2 12.3 19.4a5 5 0 0 1-7.1-7.1l8.4-8.4a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.6 1.6 0 0 1-2.3-2.3l7.6-7.6"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17h.01"/>',
+  user:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  save:'<path d="M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M8.5 4v4.5h6V4M8 20v-5.5h8V20"/>',
+  print:'<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2.5"/><path d="M7 14h10v6H7z"/>',
+  steth:'<path d="M6 3.5H5v5a4.5 4.5 0 0 0 9 0v-5h-1"/><path d="M9.5 13v1.5a5 5 0 0 0 10 0V12"/><circle cx="19.5" cy="10" r="2"/>',
+  echo:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M9 21h6M12 17v4"/><path d="M8.5 13.5c0-2.6 1.6-4.5 3.8-4.5 1.5 0 2.7 1 2.7 2.4 0 1.2-.9 2.1-2 2.1"/><circle cx="12.4" cy="11.4" r=".6"/>',
+  tube:'<path d="M9 3h6M10 3v13.5a2 2 0 0 0 4 0V3"/><path d="M10 11h4"/><path d="M18 7.5h2.5M19.25 6.25v2.5"/>',
+  clock:'<circle cx="12" cy="12.5" r="8.5"/><path d="M12 8v4.5l3 2M5 3.5 3 5.5M19 3.5l2 2"/>',
+  people:'<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15.5 15.6A4.5 4.5 0 0 1 21.5 19.5"/>',
+  note:'<path d="M5 4h10.5L19 7.5V20H5z"/><path d="M15 4v4h4M8.5 12.5h7M8.5 16h4.5"/>',
+  star:'<path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5L4.5 11 10 9z"/><path d="M19 3v3M17.5 4.5h3"/>',
+  file:'<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5"/>',
+  pdf:'<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 12.5h6M9 16h6"/>',
+  image:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8.5 8"/>',
+  trash:'<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+  edit:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+  down:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  upload:'<path d="M7 18.5a4.2 4.2 0 0 1-.7-8.3 6 6 0 0 1 11.6 1.4 3.6 3.6 0 0 1-.4 6.9"/><path d="M12 12.5v8M9 15.5l3-3 3 3"/>',
+  share:'<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M7 10.5H5.5v9.5h13v-9.5H17"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
+  open:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  hosp:'<path d="M4 21V7l8-4 8 4v14"/><path d="M2.5 21h19M12 8v6M9 11h6"/><path d="M10 21v-3.5h4V21"/>',
+  phone:'<path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>',
+  phoneapp:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M12 7v6M9 10h6"/>',
+  box:'<path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/>',
+  feet: FOOT + '<g transform="translate(26 -7) scale(-1 1)">' + FOOT + '</g>'
+};
+var LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#F7DDB8"/><circle cx="24" cy="26.5" r="13" fill="#FFF4E6" stroke="#14313F" stroke-width="2.2"/><path d="M24 13.5c0-3.2 3.2-4.8 5.4-3.2" fill="none" stroke="#14313F" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.8" cy="30" r="2.3" fill="#F4B6A6"/><circle cx="31.2" cy="30" r="2.3" fill="#F4B6A6"/><path d="M17.8 25.5q2.2 2 4.4 0M25.8 25.5q2.2 2 4.4 0M21.3 31.6q2.7 2.2 5.4 0" fill="none" stroke="#14313F" stroke-width="2" stroke-linecap="round"/></svg>';
+var DISCLAIMER = 'Premamapp è un diario personale, non un dispositivo medico: date e settimane sono indicative e fanno fede le indicazioni del medico o dell\'ostetrica.';
+
+function icon(name, extra){
+  var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i' + (extra ? ' ' + extra : '')); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = ICONS[name] || ICONS.star;
+  return s;
+}
+function logo(){ var d = document.createElement('span'); d.innerHTML = LOGO; return d.firstChild; }
+
+/* ---------- storage (IndexedDB, solo su questo dispositivo) ---------- */
+var DBP = null;
+function db(){
+  if (DBP) return DBP;
+  DBP = new Promise(function(res, rej){
+    var r = indexedDB.open('premamapp', 1);
+    r.onupgradeneeded = function(){ var d = r.result; d.createObjectStore('kv'); d.createObjectStore('blobs'); };
+    r.onsuccess = function(){ res(r.result); };
+    r.onerror = function(){ rej(r.error); };
+  });
+  return DBP;
+}
+function tx(store, mode, fn){
+  return db().then(function(d){ return new Promise(function(res, rej){
+    var t = d.transaction(store, mode), s = t.objectStore(store), out;
+    var r = fn(s); if (r) r.onsuccess = function(){ out = r.result; };
+    t.oncomplete = function(){ res(out); }; t.onerror = function(){ rej(t.error); }; t.onabort = function(){ rej(t.error); };
+  }); });
+}
+function kvGet(k){ return tx('kv', 'readonly', function(s){ return s.get(k); }); }
+function kvSet(k, v){ return tx('kv', 'readwrite', function(s){ s.put(v, k); }); }
+function blobGet(id){ return tx('blobs', 'readonly', function(s){ return s.get(id); }); }
+function blobPut(id, b){ return tx('blobs', 'readwrite', function(s){ s.put(b, id); }); }
+function blobDel(id){ return tx('blobs', 'readwrite', function(s){ s.delete(id); }); }
+function clearAll(){ return tx('kv', 'readwrite', function(s){ s.clear(); }).then(function(){ return tx('blobs', 'readwrite', function(s){ s.clear(); }); }); }
+
+function fresh(){ return {v:4, meta:{}, profile:{}, entries:[], files:{}}; }
+var data = fresh();
+var state = {tab:'home', openWeeks:{}, filter:'', q:''};
+var editingId = null, pending = [], removeIds = {}, thumbUrls = [], viewerUrl = null;
+var START = null, DPP = null, ALT = null, ALTLBL = '';
+var saveChain = Promise.resolve();
+
+function persist(){
+  setOk('busy');
+  var snap = JSON.parse(JSON.stringify(data));
+  saveChain = saveChain.then(function(){ return kvSet('data', snap); }).then(function(){ setOk('ok'); }, function(err){ setOk('err'); toast('Errore di salvataggio: spazio esaurito o archiviazione non disponibile.'); console.error(err); });
+  if (!data.meta.persistAsked && navigator.storage && navigator.storage.persist){
+    data.meta.persistAsked = true;
+    navigator.storage.persist().catch(function(){});
+  }
+  return saveChain;
+}
+function setOk(s){
+  var n = $('okState'); n.textContent = ''; n.className = 'okstate' + (s === 'busy' ? ' busy' : s === 'err' ? ' err' : '');
+  n.appendChild(icon(s === 'err' ? 'info' : 'check'));
+  n.appendChild(el('span', {text: s === 'busy' ? 'Salvataggio…' : s === 'err' ? 'Non salvato' : 'Salvato sul dispositivo'}));
+  n.setAttribute('aria-label', s === 'busy' ? 'Salvataggio in corso' : s === 'err' ? 'Errore di salvataggio' : 'Salvato sul dispositivo');
+}
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function el(tag, attrs, kids){
+  var n = document.createElement(tag);
+  if (attrs) for (var k in attrs){
+    var v = attrs[k]; if (v == null) continue;
+    if (k === 'text') n.textContent = v;
+    else if (k === 'cls') n.className = v;
+    else if (k.slice(0,2) === 'on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  (kids || []).forEach(function(c){ if (c != null && c !== '') n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return n;
+}
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function validISO(s){ return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+function parseISO(s){ var p = s.split('-'); return Date.UTC(+p[0], +p[1]-1, +p[2]); }
+function isoOf(t){ var d = new Date(t); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth()+1) + '-' + pad(d.getUTCDate()); }
+function todayUTC(){ var d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+function idxOf(iso){ return Math.round((parseISO(iso) - START) / DAY); }
+function weekOf(iso){ if (START == null || !validISO(iso)) return 0; var i = idxOf(iso); return (i < 0 || i >= NWEEKS*7) ? 0 : Math.floor(i/7) + 1; }
+function gaOf(iso){ var i = idxOf(iso); return Math.floor(i/7) + '+' + (i%7); }
+function tri(w){ return w <= 14 ? 1 : (w <= 28 ? 2 : 3); }
+function triName(w){ return ['I','II','III'][tri(w)-1] + ' trimestre'; }
+function dObj(iso){ return new Date(parseISO(iso)); }
+function dm(t){ var d = new Date(t); return pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth()+1); }
+function dmy(t){ var d = new Date(t); return pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth()+1) + '/' + d.getUTCFullYear(); }
+function dShort(t){ var d = new Date(t); return d.getUTCDate() + ' ' + MS[d.getUTCMonth()]; }
+function monY(t){ var d = new Date(t); return MS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+function fmtShort(iso){ var d = dObj(iso); return GG[d.getUTCDay()] + ' ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth()+1); }
+function fmtLong(iso){ var d = dObj(iso); return GG[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+function wStart(w){ return START + (w-1)*7*DAY; }
+function weekRange(w){
+  var a = new Date(wStart(w)), b = new Date(wStart(w) + 6*DAY);
+  return a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + '–' + b.getUTCDate() + ' ' + MS[b.getUTCMonth()]
+    : a.getUTCDate() + ' ' + MS[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + MS[b.getUTCMonth()];
+}
+function euro(n){ return n.toLocaleString('it-IT', {style:'currency', currency:'EUR'}); }
+function size(b){ return b < 1048576 ? Math.max(1, Math.round(b/1024)) + ' KB' : (b/1048576).toLocaleString('it-IT', {maximumFractionDigits:1}) + ' MB'; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function sorted(list, desc){ var s = list.slice().sort(function(a,b){ return (a.date + (a.time||'')).localeCompare(b.date + (b.time||'')); }); return desc ? s.reverse() : s; }
+function fileIcon(f){ return /^image\//.test(f.type) ? 'image' : (/pdf/.test(f.type) || /\.pdf$/i.test(f.name) ? 'pdf' : 'file'); }
+function tico(t, cls){ var T = typeOf(t); var s = el('span', {cls: 'tico' + (cls ? ' ' + cls : ''), style: 'background:' + T.bg + ';color:' + T.fg}); s.appendChild(icon(T.ic)); return s; }
+function tagEl(t){ var T = typeOf(t); return el('span', {cls:'tag', style:'background:' + T.bg + ';color:' + T.fg, text: t}); }
+function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
+function telHref(s){ var t = String(s || '').replace(/[^0-9+]/g, ''); return t.length >= 3 ? 'tel:' + t : null; }
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function isStandalone(){ return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+
+/* ---------- pregnancy model ---------- */
+function computeModel(p){
+  var m = {start:null, dpp:null, alt:null, altLbl:''};
+  var lmp = validISO(p.lmp) ? parseISO(p.lmp) : null, edd = validISO(p.edd) ? parseISO(p.edd) : null;
+  if (lmp == null) return m;
+  if (edd != null && p.useEdd){ m.start = edd - TERM*DAY; m.dpp = edd; m.alt = lmp + TERM*DAY; m.altLbl = 'da ultima mestruazione'; }
+  else { m.start = lmp; m.dpp = lmp + TERM*DAY; if (edd != null){ m.alt = edd; m.altLbl = 'indicata dal medico'; } }
+  if (m.alt === m.dpp) m.alt = null;
+  return m;
+}
+function applyProfile(){ var m = computeModel(data.profile); START = m.start; DPP = m.dpp; ALT = m.alt; ALTLBL = m.altLbl; }
+function hasProfile(){ return START != null; }
+function weekNotes(w){
+  var n = [], p = data.profile;
+  if (w === 1) n.push(p.useEdd && validISO(p.edd) ? 'inizio (da data del medico)' : 'ultima mestruazione ' + dm(START));
+  if (p.useEdd && validISO(p.lmp) && validISO(p.edd) && weekOf(p.lmp) === w) n.push('ultima mestruazione ' + dm(parseISO(p.lmp)));
+  if (w === 15) n.push('inizio II trimestre');
+  if (w === 29) n.push('inizio III trimestre');
+  if (w === 38) n.push('a termine da 37+0');
+  if (w === 41) n.push('DPP ' + dm(DPP));
+  if (ALT != null && weekOf(isoOf(ALT)) === w) n.push(dm(ALT) + ' DPP ' + (ALTLBL === 'indicata dal medico' ? 'del medico' : 'da UM'));
+  return n.join(' · ');
+}
+
+var toastTimer;
+function toast(msg){
+  var t = $('toast'); t.textContent = ''; t.appendChild(icon('check')); t.appendChild(document.createTextNode(msg));
+  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+function changed(msg){ persist(); renderView(); if (msg) toast(msg); }
+
+/* ---------- shell ---------- */
+var TABS = [['home','home','Oggi'],['cal','cal','Calendario'],['arch','list','Archivio'],['files','clip','Allegati'],['prof','user','Profilo']];
+function renderTabs(){
+  var n = $('tabs'); n.textContent = '';
+  TABS.forEach(function(t){
+    n.appendChild(el('button', {cls:'tab', type:'button', 'aria-current': state.tab === t[0] ? 'page' : null, onclick: function(){ go(t[0]); }}, [icon(t[1]), el('span', {text: t[2]})]));
+  });
+}
+function go(tab){ state.tab = tab; renderTabs(); renderView(); window.scrollTo(0, 0); }
+function renderView(){
+  thumbUrls.forEach(function(u){ URL.revokeObjectURL(u); }); thumbUrls = [];
+  var v = $('view'); v.textContent = '';
+  var tIso = isoOf(todayUTC()), tw = weekOf(tIso);
+  $('subtitle').textContent = tw ? tw + 'ª settimana · ' + gaOf(tIso) + ' · ' + triName(tw) : 'Il diario della gravidanza';
+  $('fab').style.display = hasProfile() || state.tab === 'arch' || state.tab === 'files' ? '' : 'none';
+  if (state.tab === 'home') installBanner(v);
+  if (!hasProfile() && (state.tab === 'home' || state.tab === 'cal')) return viewSetup(v);
+  ({home: viewHome, cal: viewCal, arch: viewArch, files: viewFiles, prof: viewProfile, guide: viewGuide})[state.tab](v);
+}
+function installBanner(v){
+  if (isStandalone() || data.meta.hideInstall) return;
+  var bic = el('span', {cls:'bic'}); bic.appendChild(icon('phoneapp'));
+  var sh = icon('share', 'sharei');
+  var msg = isIOS()
+    ? el('div', null, [el('b', {text:'Installa Premamapp sull\'iPhone'}), 'In Safari tocca ', sh, ' Condividi e poi “Aggiungi alla schermata Home”. Fallo prima di inserire i dati: l\'app installata ha una memoria separata da Safari.'])
+    : el('div', null, [el('b', {text:'Installa Premamapp'}), 'Dal menu del browser scegli “Installa app” o “Aggiungi alla schermata Home” per aprirla come un\'app, anche offline.']);
+  v.appendChild(el('div', {cls:'banner install'}, [bic, msg, el('div', {cls:'bx'}, [el('button', {cls:'btn sm', type:'button', text:'Ho capito', onclick: function(){ data.meta.hideInstall = true; persist(); renderView(); }})])]));
+}
+function viewSetup(v){
+  v.appendChild(el('section', {cls:'card'}, [el('div', {cls:'setup'}, [logo(), el('h1', {text:'Iniziamo dalle date'}),
+    el('p', {text:'Indica il primo giorno dell\'ultima mestruazione: Premamapp calcola settimane, trimestri e data presunta del parto. Puoi aggiungere anche la data indicata dal medico.'}),
+    el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;justify-content:center'}, [
+      el('button', {cls:'btn primary', type:'button', onclick: function(){ openProfile(); }}, [icon('cal'), 'Imposta le date']),
+      el('button', {cls:'btn', type:'button', onclick: startImport}, [icon('upload'), 'Ripristina un backup'])
+    ])
+  ])]));
+  v.appendChild(notice());
+}
+function notice(){ return el('div', {cls:'notice'}, [icon('info'), el('span', {text: DISCLAIMER})]); }
+
+/* ---------- views ---------- */
+function viewHome(v){
+  var t = todayUTC(), tIso = isoOf(t), idx = idxOf(tIso), tw = weekOf(tIso);
+  var lb = data.meta.lastBackup ? Date.parse(data.meta.lastBackup) : 0;
+  if (data.entries.length && Date.now() - lb > 30*DAY){
+    var bic = el('span', {cls:'bic'}); bic.appendChild(icon('box'));
+    v.appendChild(el('div', {cls:'banner backup'}, [bic, el('div', null, [el('b', {text: lb ? 'È passato più di un mese dall\'ultimo backup' : 'Non hai ancora fatto un backup'}), 'I dati sono solo su questo dispositivo: se cancelli l\'app o perdi il telefono, il backup è l\'unica copia.']),
+      el('div', {cls:'bx'}, [el('button', {cls:'btn sm', type:'button', onclick: exportBackup}, [icon('box'), 'Fai backup'])])]));
+  }
+  var left = Math.round((DPP - t) / DAY), left2 = ALT != null ? Math.round((ALT - t) / DAY) : null;
+  var hero = el('section', {cls:'hero', 'aria-label':'Oggi'});
+  var txt = el('div', {cls:'hero-txt'});
+  txt.appendChild(el('div', {cls:'hero-kicker'}, [icon('feet', 'feet'), fmtLong(tIso)]));
+  if (tw){
+    txt.appendChild(el('h1', {text: tw + 'ª settimana di gravidanza'}));
+    txt.appendChild(el('p', {text: Math.floor(idx/7) + ' settimane e ' + plural(idx%7, 'giorno', 'giorni') + ' (' + gaOf(tIso) + ') · ' + triName(tw)}));
+  } else {
+    txt.appendChild(el('h1', {text: idx < 0 ? 'Il calendario inizia il ' + dShort(START) : 'Benvenuto al mondo!'}));
+    txt.appendChild(el('p', {text: idx < 0 ? 'Le date impostate sono nel futuro: controllale nel Profilo.' : 'Il calendario delle 42 settimane è concluso. Diario e allegati restano qui.'}));
+  }
+  var pct = Math.max(0, Math.min(1, idx / TERM));
+  var bar = el('div', {cls:'pbar', role:'img', 'aria-label': 'Avanzamento: ' + Math.round(pct*100) + '% verso la 40ª settimana'}, [
+    el('i', {style:'width:35%;background:#B9D4E3'}), el('i', {style:'width:35%;background:#EDC48E'}), el('i', {style:'width:30%;background:#2F5D7C'})
+  ]);
+  bar.appendChild(el('span', {cls:'pmark', style:'left:calc(' + (pct*100).toFixed(2) + '% - 2px)'}));
+  txt.appendChild(el('div', {cls:'progress'}, [bar, el('div', {cls:'plabels'}, [el('span', {text: dShort(START)}), el('span', {text:'II trim. ' + dShort(START + 98*DAY)}), el('span', {text:'III trim. ' + dShort(START + 196*DAY)}), el('span', {text: dShort(DPP)})])]));
+  var nEntries = data.entries.length, nFiles = Object.keys(data.files).length;
+  var tot = data.entries.reduce(function(s,e){ return s + (e.amount > 0 ? e.amount : 0); }, 0);
+  txt.appendChild(el('div', {cls:'stats'}, [
+    el('div', {cls:'stat'}, [el('b', {text: String(nEntries)}), el('span', {text: nEntries === 1 ? 'voce' : 'voci'})]),
+    el('div', {cls:'stat'}, [el('b', {text: String(nFiles)}), el('span', {text: nFiles === 1 ? 'allegato' : 'allegati'})]),
+    el('div', {cls:'stat'}, [el('b', {text: euro(tot)}), el('span', {text:'spese'})])
+  ]));
+  if (left >= 0) txt.appendChild(el('div', {cls:'countline', text: 'Mancano ' + left + ' giorni al ' + dm(DPP) + (left2 != null && left2 >= 0 ? ' (' + left2 + ' al ' + dm(ALT) + ')' : '')}));
+  hero.appendChild(txt);
+  var ring = el('div', {cls:'ring'});
+  var c = 2 * Math.PI * 64;
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 150 150'); svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = '<circle cx="75" cy="75" r="64" fill="none" stroke="#EDE3D4" stroke-width="12"/><circle cx="75" cy="75" r="64" fill="none" stroke="#14313F" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (c*pct).toFixed(1) + ' ' + c.toFixed(1) + '"/>';
+  ring.appendChild(svg);
+  ring.appendChild(el('div', {cls:'center'}, left >= 0 ? [el('b', {text: String(left)}), el('span', {text: 'giorni al ' + dm(DPP)}), left2 != null && left2 >= 0 ? el('span', {text: '(' + left2 + ' al ' + dm(ALT) + ')'}) : null] : [el('b', {text:'♥'}), el('span', {text:'Ci siamo!'})]));
+  hero.appendChild(ring);
+  v.appendChild(hero);
+
+  var g = el('div', {cls:'grid', style:'margin-top:16px'});
+  var up = el('section', {cls:'card'}, [cardTitle('clock', 'Prossimi appuntamenti')]);
+  var next = sorted(data.entries).filter(function(e){ return e.date >= tIso && e.type !== 'Nota'; }).slice(0, 5);
+  if (!next.length) up.appendChild(emptyBox('cal', 'Nessun appuntamento in programma.', 'Aggiungi visita', function(){ openForm(null); }));
+  next.forEach(function(e){ up.appendChild(upItem(e)); });
+  g.appendChild(up);
+  var rc = el('section', {cls:'card'}, [cardTitle('note', 'Ultime voci registrate')]);
+  var past = sorted(data.entries, true).filter(function(e){ return e.date <= tIso; }).slice(0, 4);
+  if (!past.length) rc.appendChild(emptyBox('heart', 'Qui compariranno visite, esami e note già fatti.'));
+  past.forEach(function(e){ rc.appendChild(upItem(e)); });
+  g.appendChild(rc);
+  if (tw){
+    var wk = el('section', {cls:'card'}, [cardTitle('cal', 'Questa settimana: ' + weekRange(tw))]);
+    var list = sorted(data.entries).filter(function(e){ return weekOf(e.date) === tw; });
+    var nt = weekNotes(tw);
+    wk.appendChild(el('p', {cls:'small muted', style:'margin:0 0 10px', text: (tw-1) + '+0 → ' + (tw-1) + '+6 · ' + triName(tw) + (nt ? ' · ' + nt : '')}));
+    if (!list.length) wk.appendChild(el('p', {cls:'small muted', style:'margin:0', text:'Nessuna voce in questa settimana.'}));
+    list.forEach(function(e){ wk.appendChild(upItem(e)); });
+    wk.appendChild(el('div', {style:'margin-top:12px'}, [el('button', {cls:'btn sm', type:'button', onclick: function(){ state.openWeeks[tw] = true; go('cal'); }}, [icon('cal'), 'Apri nel calendario'])]));
+    g.appendChild(wk);
+  }
+  var team = teamCard(true); if (team) g.appendChild(team);
+  v.appendChild(g);
+}
+function cardTitle(ic, text){ var s = el('span', {cls:'ic'}); s.appendChild(icon(ic)); return el('h2', null, [s, text]); }
+function emptyBox(ic, text, btn, fn){
+  var b = el('span', {cls:'bubble'}); b.appendChild(icon(ic));
+  return el('div', {cls:'empty'}, [b, el('span', {text: text}), btn ? el('button', {cls:'btn sm', type:'button', onclick: fn}, [icon('plus'), btn]) : null]);
+}
+function upItem(e){
+  var d = dObj(e.date);
+  return el('div', {cls:'upitem'}, [
+    el('div', {cls:'datebox'}, [el('b', {text: String(d.getUTCDate())}), el('span', {text: MS[d.getUTCMonth()]})]),
+    tico(e.type),
+    el('div', {style:'min-width:0;flex:1'}, [
+      el('div', {style:'font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: e.title}),
+      el('div', {cls:'small muted', text: [GG[d.getUTCDay()], e.time ? 'ore ' + e.time : '', e.place || ''].filter(Boolean).join(' · ')})
+    ]),
+    el('button', {cls:'btn sm link', type:'button', 'aria-label':'Apri ' + e.title, onclick: function(){ var w = weekOf(e.date); if (w){ state.openWeeks[w] = true; go('cal'); } else go('arch'); }}, [icon('chev')])
+  ]);
+}
+function teamCard(compact){
+  var p = data.profile;
+  if (compact && !p.hosp && !p.doc && !p.note && !p.hospTel && !p.docTel) return null;
+  var card = el('section', {cls:'card'}, [cardTitle('hosp', 'Struttura e medico')]);
+  var box = el('div', {cls:'team'});
+  function row(ic, label, name, tel){
+    var t = el('span', {cls:'tico'}); t.appendChild(icon(ic));
+    var h = telHref(tel);
+    box.appendChild(el('div', {cls:'trow'}, [t, el('div', {cls:'grow'}, [el('b', {text: name}), el('span', {text: label + (tel ? ' · ' + tel : '')})]),
+      h ? el('a', {cls:'call', href: h, 'aria-label':'Chiama ' + name}, [icon('phone'), 'Chiama']) : null]));
+  }
+  if (p.hosp || p.hospTel) row('hosp', 'Struttura', p.hosp || 'Struttura', p.hospTel);
+  if (p.doc || p.docTel) row('steth', 'Medico / ostetrica', p.doc || 'Medico / ostetrica', p.docTel);
+  if (p.note) box.appendChild(el('div', {cls:'small', style:'white-space:pre-wrap;color:#3A3A3A', text: p.note}));
+  if (!box.childNodes.length) box.appendChild(el('p', {cls:'small muted', style:'margin:0', text:'Nessun dato inserito.'}));
+  card.appendChild(box);
+  card.appendChild(el('div', {style:'margin-top:12px'}, [el('button', {cls:'btn sm', type:'button', onclick: function(){ openProfile('team'); }}, [icon('edit'), compact ? 'Modifica' : 'Modifica struttura e medico'])]));
+  return card;
+}
+
+function viewCal(v){
+  v.appendChild(el('div', {cls:'calhead'}, [
+    el('div', null, [el('h1', {text:'Calendario'}), el('p', {text: datesLine()})]),
+    el('button', {cls:'btn sm', type:'button', onclick: doPrint}, [icon('print'), 'Stampa A4'])
+  ]));
+  v.appendChild(el('div', {cls:'legend'}, [
+    el('span', null, [el('i', {cls:'sw tri1', style:'border:1px solid #9DB8C7'}), el('b', {text:'I trimestre'}), ' sett. 1–14']),
+    el('span', null, [el('i', {cls:'sw tri2', style:'border:1px solid #D4AE7A'}), el('b', {text:'II trimestre'}), ' sett. 15–28']),
+    el('span', null, [el('i', {cls:'sw tri3'}), el('b', {text:'III trimestre'}), ' sett. 29–42']),
+    el('span', {cls:'muted', text:'Tocca una settimana per vedere e aggiungere voci'})
+  ]));
+  var tw = weekOf(isoOf(todayUTC()));
+  var byWeek = {}, outside = [];
+  sorted(data.entries).forEach(function(e){ var w = weekOf(e.date); if (w) (byWeek[w] = byWeek[w] || []).push(e); else outside.push(e); });
+  var box = el('div', {cls:'cal'});
+  var heads = {1:['I trimestre · settimane 1–14','#DCEAF2'], 15:['II trimestre · settimane 15–28','#F7DDB8'], 29:['III trimestre · settimane 29–42','#2F5D7C']};
+  for (var w = 1; w <= NWEEKS; w++){
+    if (heads[w]) box.appendChild(el('div', {cls:'trihead'}, [el('i', {style:'background:' + heads[w][1]}), heads[w][0]]));
+    box.appendChild(weekRow(w, byWeek[w] || [], w === tw));
+  }
+  if (outside.length){
+    box.appendChild(el('div', {cls:'trihead', text:'Fuori dal calendario'}));
+    var ob = el('div', {cls:'wk-body', style:'padding-left:16px'});
+    outside.forEach(function(e){ ob.appendChild(entryCard(e)); });
+    box.appendChild(ob);
+  }
+  v.appendChild(box);
+  v.appendChild(el('p', {cls:'small muted', style:'margin-top:12px', text: 'Ogni settimana inizia di ' + GGL[new Date(START).getUTCDay()] + '. La 12ª settimana corrisponde a 11+0 → 11+6 (settimane compiute + giorni, come nei referti).'}));
+}
+function datesLine(){
+  var p = data.profile, s = [];
+  if (validISO(p.lmp)) s.push('Ultima mestruazione ' + dmy(parseISO(p.lmp)));
+  s.push('Parto presunto ' + dmy(DPP) + (p.useEdd && validISO(p.edd) ? ' (dal medico)' : ' (da UM)'));
+  if (ALT != null) s.push(dmy(ALT) + ' (' + ALTLBL + ')');
+  return s.join(' · ');
+}
+function weekRow(w, list, isCur){
+  var open = !!state.openWeeks[w];
+  var row = el('div', {cls: 'wk' + (open ? ' open' : '') + (isCur ? ' current' : ''), id: 'wk' + w});
+  var chips = el('span', {cls:'chips'});
+  if (isCur) chips.appendChild(el('span', {cls:'note', text:'● settimana in corso'}));
+  var nt = weekNotes(w); if (nt) chips.appendChild(el('span', {cls:'note', text: nt}));
+  list.forEach(function(e){ var T = typeOf(e.type); chips.appendChild(el('span', {cls:'pill', style:'background:' + T.bg + ';color:' + T.fg}, [icon(T.ic), fmtShort(e.date) + ' · ' + e.title])); });
+  row.appendChild(el('button', {cls:'wk-head', type:'button', 'aria-expanded': open ? 'true' : 'false', onclick: function(){ state.openWeeks[w] = !state.openWeeks[w]; renderView(); var n = $('wk' + w); if (n) n.scrollIntoView({block:'nearest'}); }}, [
+    el('span', {cls:'badge tri' + tri(w), text: w + 'ª'}),
+    el('span', {cls:'dates'}, [el('b', {text: weekRange(w)}), el('small', {text: (w-1) + '+0 → ' + (w-1) + '+6'})]),
+    chips, icon('chev', 'chev')
+  ]));
+  if (open){
+    var body = el('div', {cls:'wk-body'});
+    if (!list.length) body.appendChild(el('p', {cls:'small muted', style:'margin:6px 0', text:'Nessuna voce in questa settimana.'}));
+    list.forEach(function(e){ body.appendChild(entryCard(e)); });
+    body.appendChild(el('div', {style:'margin-top:12px'}, [el('button', {cls:'btn sm', type:'button', onclick: function(){
+      var t = todayUTC(), mon = wStart(w); openForm(null, (t >= mon && t < mon + 7*DAY) ? isoOf(t) : isoOf(mon));
+    }}, [icon('plus'), 'Aggiungi in questa settimana'])]));
+    row.appendChild(body);
+  }
+  return row;
+}
+function entryCard(e){
+  var w = weekOf(e.date);
+  var top = el('div', {cls:'e-top'}, [tagEl(e.type), el('span', {text: fmtLong(e.date) + (e.time ? ' · ore ' + e.time : '') + (w ? ' · ' + gaOf(e.date) : '')})]);
+  if (e.amount > 0) top.appendChild(el('span', {cls:'amount', text: euro(e.amount)}));
+  var main = el('div', {cls:'e-main'}, [top, el('div', {cls:'e-title', text: e.title})]);
+  if (e.place) main.appendChild(el('div', {cls:'e-place'}, [icon('pin'), e.place]));
+  if (e.notes) main.appendChild(el('div', {cls:'e-notes', text: e.notes}));
+  if (e.files && e.files.length){
+    var fl = el('div', {cls:'files'});
+    e.files.forEach(function(fid){
+      var f = data.files[fid]; if (!f) return;
+      fl.appendChild(el('button', {cls:'fchip', type:'button', title:'Apri ' + f.name, onclick: function(){ openFile(fid); }}, [icon(fileIcon(f)), el('span', {text: f.name}), el('small', {cls:'muted', text: size(f.size)})]));
+    });
+    main.appendChild(fl);
+  }
+  main.appendChild(el('div', {cls:'e-actions'}, [
+    el('button', {cls:'btn sm', type:'button', onclick: function(){ openForm(e); }}, [icon('edit'), 'Modifica']),
+    el('button', {cls:'btn sm danger', type:'button', onclick: function(){ removeEntry(e); }}, [icon('trash'), 'Elimina'])
+  ]));
+  return el('div', {cls:'entry'}, [tico(e.type), main]);
+}
+
+function viewArch(v){
+  v.appendChild(el('div', {cls:'sechead'}, [el('h1', {text:'Archivio'}), el('p', {text:'Tutte le voci, dalla più recente. Cerca per titolo, luogo o note.'})]));
+  var input = el('input', {type:'search', placeholder:'Cerca…', 'aria-label':'Cerca nelle voci', value: state.q});
+  input.addEventListener('input', function(){ state.q = input.value; renderArchList(); });
+  v.appendChild(el('div', {cls:'toolbar'}, [el('label', {cls:'search'}, [icon('search'), input])]));
+  var fr = el('div', {cls:'toolbar', role:'group', 'aria-label':'Filtra per tipo'});
+  [{k:'', ic:'list'}].concat(TYPES).forEach(function(T){
+    fr.appendChild(el('button', {cls:'fbtn', type:'button', 'aria-pressed': state.filter === T.k ? 'true' : 'false', onclick: function(){ state.filter = T.k; renderView(); }}, [icon(T.ic), T.k || 'Tutte']));
+  });
+  v.appendChild(fr);
+  v.appendChild(el('div', {id:'archList'}));
+  renderArchList();
+}
+function renderArchList(){
+  var box = $('archList'); if (!box) return; box.textContent = '';
+  var q = state.q.trim().toLowerCase();
+  var list = sorted(data.entries, true).filter(function(e){
+    if (state.filter && e.type !== state.filter) return false;
+    return !q || [e.title, e.place, e.notes, e.type].join(' ').toLowerCase().indexOf(q) >= 0;
+  });
+  if (!list.length){ box.appendChild(el('div', {cls:'card'}, [emptyBox('search', data.entries.length ? 'Nessuna voce trovata.' : 'Ancora nessuna voce. Inizia dal pulsante + Nuova voce.', data.entries.length ? null : 'Nuova voce', function(){ openForm(null); })])); return; }
+  var lastM = '';
+  list.forEach(function(e){
+    var d = dObj(e.date), m = ML[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+    if (m !== lastM){ box.appendChild(el('div', {cls:'monthlbl', text: m})); lastM = m; }
+    box.appendChild(entryCard(e));
+  });
+}
+
+function viewFiles(v){
+  var ids = Object.keys(data.files), bytes = 0;
+  ids.forEach(function(id){ bytes += data.files[id].size || 0; });
+  v.appendChild(el('div', {cls:'sechead'}, [el('h1', {text:'Allegati'}), el('p', {text: ids.length ? plural(ids.length, 'file', 'file') + ' salvati su questo dispositivo · ' + size(bytes) : 'Referti, fatture e foto allegati alle voci compaiono qui.'})]));
+  if (!ids.length){ v.appendChild(el('div', {cls:'card'}, [emptyBox('clip', 'Nessun allegato. Aggiungilo creando o modificando una voce.', 'Nuova voce', function(){ openForm(null); })])); return; }
+  var owner = {};
+  data.entries.forEach(function(e){ (e.files || []).forEach(function(fid){ owner[fid] = e; }); });
+  var list = ids.map(function(id){ return {id:id, f:data.files[id], e:owner[id]}; }).sort(function(a,b){ return ((b.e && b.e.date) || '').localeCompare((a.e && a.e.date) || ''); });
+  var g = el('div', {cls:'fgrid'});
+  list.forEach(function(it){
+    var f = it.f, th = el('button', {cls:'fthumb', type:'button', 'aria-label':'Apri ' + f.name, onclick: function(){ openFile(it.id); }});
+    th.appendChild(icon(fileIcon(f)));
+    if (/^image\/(jpeg|png|webp|gif)$/.test(f.type)){
+      blobGet(it.id).then(function(b){ if (!b || !th.isConnected) return; var u = URL.createObjectURL(b); thumbUrls.push(u); th.textContent = ''; th.appendChild(el('img', {src: u, alt: ''})); });
+    }
+    g.appendChild(el('div', {cls:'fcard'}, [th,
+      el('div', {cls:'fbody'}, [el('b', {text: f.name, title: f.name}), el('span', {text: it.e ? fmtShort(it.e.date) + ' · ' + it.e.title : 'Senza voce'}), el('span', {text: size(f.size)})]),
+      el('div', {cls:'fact'}, [
+        el('button', {cls:'btn sm', type:'button', onclick: function(){ openFile(it.id); }}, [icon('open'), 'Apri']),
+        el('button', {cls:'btn sm', type:'button', onclick: function(){ shareFile(it.id); }}, [icon('share'), canShareFiles() ? 'Condividi' : 'Scarica'])
+      ])
+    ]));
+  });
+  v.appendChild(g);
+}
+
+function viewProfile(v){
+  v.appendChild(el('div', {cls:'sechead'}, [el('h1', {text:'Profilo'}), el('p', {text:'Date della gravidanza, struttura e medico, backup. Tutto resta su questo dispositivo.'})]));
+  var g = el('div', {cls:'grid'});
+  var p = data.profile;
+  var dc = el('section', {cls:'card'}, [cardTitle('cal', 'Date della gravidanza')]);
+  if (hasProfile()){
+    var kv = el('div', {cls:'kv'});
+    var pair = function(k, val){ kv.appendChild(el('span', {text: k})); kv.appendChild(el('b', {text: val})); };
+    pair('Ultima mestruazione', validISO(p.lmp) ? dmy(parseISO(p.lmp)) : '—');
+    pair('Data presunta dal medico', validISO(p.edd) ? dmy(parseISO(p.edd)) : '—');
+    pair('Settimane calcolate da', p.useEdd && validISO(p.edd) ? 'data del medico' : 'ultima mestruazione');
+    pair('Data presunta del parto', dmy(DPP));
+    var tw = weekOf(isoOf(todayUTC()));
+    if (tw) pair('Oggi', tw + 'ª settimana (' + gaOf(isoOf(todayUTC())) + ')');
+    dc.appendChild(kv);
+  } else dc.appendChild(el('p', {cls:'small muted', style:'margin:0', text:'Date non ancora impostate.'}));
+  dc.appendChild(el('div', {style:'margin-top:14px'}, [el('button', {cls:'btn sm', type:'button', onclick: function(){ openProfile(); }}, [icon('edit'), hasProfile() ? 'Modifica le date' : 'Imposta le date'])]));
+  g.appendChild(dc);
+  g.appendChild(teamCard(false));
+  var lb = data.meta.lastBackup;
+  g.appendChild(el('section', {cls:'card'}, [cardTitle('box', 'Backup e trasferimento'),
+    el('p', {cls:'small', style:'margin:0 0 8px', text:'Il backup è un unico file con date, voci e allegati, protetto da una password che scegli tu. Salvalo in File o iCloud Drive, oppure mandalo al tuo partner per avere gli stessi dati sul suo telefono.'}),
+    el('p', {cls:'small muted', style:'margin:0 0 12px', text: lb ? 'Ultimo backup: ' + new Date(lb).toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'}) : 'Nessun backup ancora.'}),
+    el('div', {style:'display:flex;gap:8px;flex-wrap:wrap'}, [
+      el('button', {cls:'btn sm primary', type:'button', onclick: exportBackup}, [icon('box'), 'Esporta backup']),
+      el('button', {cls:'btn sm', type:'button', onclick: startImport}, [icon('upload'), 'Ripristina backup'])
+    ]),
+    el('p', {cls:'small muted', style:'margin:10px 0 0', text:'Il ripristino accetta anche i file HTML di MartinApp o Premamapp della versione per computer.'})
+  ]));
+  var pc = el('section', {cls:'card danger-zone'}, [cardTitle('lock', 'Privacy'),
+    el('p', {cls:'small', style:'margin:0 0 8px', text:'Niente account, niente statistiche, nessun invio di dati: date, voci e allegati sono salvati solo nella memoria di questo dispositivo. Il sito da cui hai installato l\'app fornisce solo il programma, non vede i tuoi dati.'}),
+    el('p', {cls:'small muted', style:'margin:0 0 12px', id:'persistInfo', text:''}),
+    el('button', {cls:'btn sm danger', type:'button', onclick: wipeAll}, [icon('trash'), 'Cancella tutti i dati'])
+  ]);
+  g.appendChild(pc);
+  if (navigator.storage && navigator.storage.persisted){
+    navigator.storage.persisted().then(function(ok){ var n = $('persistInfo'); if (n) n.textContent = ok ? 'Archiviazione protetta: il sistema non cancella i dati per liberare spazio.' : 'Il sistema potrebbe liberare spazio cancellando i dati se il dispositivo è quasi pieno: tieni un backup aggiornato.'; }).catch(function(){});
+  }
+  g.appendChild(el('section', {cls:'card'}, [cardTitle('help', 'Guida e informazioni'),
+    el('p', {cls:'small', style:'margin:0 0 12px', text:'Installazione, voci e allegati, backup, stampa. Versione ' + APP_VERSION + '.'}),
+    el('div', {style:'display:flex;gap:8px;flex-wrap:wrap'}, [
+      el('button', {cls:'btn sm', type:'button', onclick: function(){ go('guide'); }}, [icon('help'), 'Apri la guida']),
+      el('button', {cls:'btn sm', type:'button', onclick: showWelcome}, [icon('heart'), 'Rivedi il benvenuto'])
+    ])
+  ]));
+  v.appendChild(g);
+  v.appendChild(notice());
+}
+function wipeAll(){
+  if (!window.confirm('Cancellare definitivamente date, voci e allegati da questo dispositivo?\nSe non hai un backup, non potrai recuperarli.')) return;
+  var keep = {hideInstall: data.meta.hideInstall, onboarded: true};
+  clearAll().then(function(){
+    data = fresh(); data.meta = keep; applyProfile(); state.openWeeks = {};
+    persist(); go('home'); toast('Tutti i dati sono stati cancellati.');
+  });
+}
+
+function gIcon(ic, bg, fg){ var s = el('div', {cls:'gic', style:'background:' + bg + ';color:' + fg}); s.appendChild(icon(ic)); return s; }
+function li(parts){ return el('li', null, parts); }
+function viewGuide(v){
+  v.appendChild(el('div', {cls:'sechead'}, [el('h1', {text:'Guida'}), el('p', {text:'Tutto quello che serve per usare Premamapp.'})]));
+  var s = el('div', {cls:'steps'});
+  s.appendChild(el('section', {cls:'gcard'}, [gIcon('phoneapp', '#E8F1F6', '#183F52'), el('h3', {text:'1. Installare sull\'iPhone'}), el('ol', null, [
+    li(['Apri il link di Premamapp in ', el('b', {text:'Safari'}), '. Se lo apri da Telegram o WhatsApp, tocca i tre puntini e scegli “Apri in Safari”.']),
+    li(['Tocca ', el('b', {text:'Condividi'}), ' (il quadrato con la freccia) e poi ', el('b', {text:'Aggiungi alla schermata Home'}), '.']),
+    li(['Da qui in poi apri Premamapp dall\'icona: funziona anche senza connessione.'])
+  ]), el('div', {cls:'callout warn', text:'Inserisci i dati solo nell\'app installata: l\'icona sulla schermata Home e Safari hanno memorie separate.'})]));
+  s.appendChild(el('section', {cls:'gcard'}, [gIcon('cal', '#FDEBD8', '#7A3E0B'), el('h3', {text:'2. Impostare le date'}), el('ol', null, [
+    li(['Vai su ', el('b', {text:'Profilo'}), ' e tocca ', el('b', {text:'Imposta le date'}), '.']),
+    li(['Scegli dal calendario il primo giorno dell\'ultima mestruazione: settimane, trimestri e data presunta del parto si calcolano da soli.']),
+    li(['Se il medico ti ha dato una data presunta diversa, inseriscila e scegli se calcolare le settimane da quella.']),
+    li(['Se vuoi, aggiungi struttura, medico o ostetrica e i loro numeri: nella pagina Oggi trovi il pulsante Chiama.'])
+  ])]));
+  s.appendChild(el('section', {cls:'gcard'}, [gIcon('plus', '#E3EEF6', '#1F4E6B'), el('h3', {text:'3. Voci e allegati'}), el('ol', null, [
+    li(['Tocca ', el('b', {text:'+'}), ' in basso a destra oppure ', el('b', {text:'Aggiungi in questa settimana'}), ' dal calendario.']),
+    li(['Scegli il tipo, la data e un titolo; il resto è facoltativo.']),
+    li(['Nel riquadro ', el('b', {text:'Allegati'}), ' puoi scattare una foto al referto o scegliere un PDF da File.']),
+    li(['Tutto si salva da solo sul telefono: in alto vedi “Salvato sul dispositivo”.'])
+  ])]));
+  s.appendChild(el('section', {cls:'gcard'}, [gIcon('box', '#FDEBD8', '#7A3E0B'), el('h3', {text:'4. Backup (importante)'}), el('p', {text:'I dati esistono solo su questo telefono. Se cancelli l\'app o perdi il telefono, il backup è l\'unica copia.'}), el('ol', null, [
+    li(['Profilo › ', el('b', {text:'Esporta backup'}), ': scegli una password e salva il file in File o iCloud Drive.']),
+    li(['Per avere i dati su un altro telefono: manda il file, apri Premamapp sull\'altro telefono e usa ', el('b', {text:'Ripristina backup'}), '.']),
+    li(['Il ripristino sostituisce i dati presenti: i due telefoni non si sincronizzano da soli.'])
+  ]), el('div', {cls:'callout warn', text:'Senza la password il backup non si può aprire, nemmeno da noi: annotala in un posto sicuro.'})]));
+  s.appendChild(el('section', {cls:'gcard'}, [gIcon('print', '#E3F3EA', '#1F5C3E'), el('h3', {text:'5. Stampare il calendario'}), el('p', null, ['Dal computer tocca l\'icona della stampante (o ', el('b', {text:'Stampa A4'}), ' nel calendario): esce un foglio A4 con le 42 settimane e gli appuntamenti.']), el('div', {cls:'callout info', text:'Nella finestra di stampa scegli A4, margini “Nessuno” e attiva “Grafica di sfondo”.'})]));
+  s.appendChild(el('section', {cls:'gcard'}, [gIcon('lock', '#FCE4EC', '#86233F'), el('h3', {text:'6. Privacy'}), el('ul', null, [
+    li(['Niente account e nessun invio di dati: il programma viene scaricato una volta dal sito, i dati restano nella memoria del dispositivo.']),
+    li(['Per eliminare tutto: Profilo › Cancella tutti i dati, oppure elimina l\'app dalla schermata Home.'])
+  ])]));
+  v.appendChild(s);
+  v.appendChild(notice());
+}
+
+/* ---------- files ---------- */
+function canShareFiles(){
+  try { return !!(navigator.canShare && navigator.canShare({files:[new File(['x'], 'x.txt', {type:'text/plain'})]})); } catch(e){ return false; }
+}
+function downloadBlob(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = el('a', {href: url, download: name}); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 20000);
+}
+function shareOrDownload(blob, name, title){
+  if (canShareFiles()){
+    var f = new File([blob], name, {type: blob.type || 'application/octet-stream'});
+    if (navigator.canShare({files:[f]})) return navigator.share({files:[f], title: title || name}).then(function(){ return true; }, function(err){ if (err && err.name === 'AbortError') return false; downloadBlob(blob, name); return true; });
+  }
+  downloadBlob(blob, name); return Promise.resolve(true);
+}
+function shareFile(fid){
+  var f = data.files[fid]; if (!f) return;
+  blobGet(fid).then(function(b){ if (!b){ toast('File non trovato su questo dispositivo.'); return; } shareOrDownload(b, f.name, f.name); });
+}
+function openFile(fid){
+  var f = data.files[fid]; if (!f) return;
+  blobGet(fid).then(function(b){
+    if (!b){ toast('File non trovato su questo dispositivo.'); return; }
+    if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+    viewerUrl = URL.createObjectURL(b);
+    var body = $('vBody'); body.textContent = '';
+    $('vTitle').textContent = f.name; $('vIco').textContent = ''; $('vIco').appendChild(icon(fileIcon(f)));
+    if (/^image\//.test(f.type)) body.appendChild(el('img', {src: viewerUrl, alt: f.name}));
+    else if (/pdf/.test(f.type)) body.appendChild(el('iframe', {src: viewerUrl, title: f.name}));
+    else body.appendChild(el('div', {cls:'vmsg', text:'Anteprima non disponibile per questo tipo di file. Usa ' + (canShareFiles() ? 'Condividi per aprirlo con un\'altra app.' : 'Scarica per aprirlo.')}));
+    var sh = $('vShare'); sh.textContent = ''; sh.appendChild(icon(canShareFiles() ? 'share' : 'down')); sh.appendChild(document.createTextNode(canShareFiles() ? 'Condividi / Apri in…' : 'Scarica'));
+    sh.onclick = function(){ shareOrDownload(b, f.name, f.name); };
+    var dn = $('vDown'); dn.textContent = ''; dn.appendChild(icon('x')); dn.appendChild(document.createTextNode('Chiudi'));
+    dn.onclick = function(){ $('viewer').close(); };
+    $('viewer').showModal();
+  });
+}
+$('vX').addEventListener('click', function(){ $('viewer').close(); });
+$('viewer').addEventListener('close', function(){ $('vBody').textContent = ''; if (viewerUrl){ URL.revokeObjectURL(viewerUrl); viewerUrl = null; } });
+
+function shrinkImage(file){
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1.5*1048576) return Promise.resolve({blob: file, name: file.name});
+  return new Promise(function(res){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var s = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth*s); c.height = Math.round(img.naturalHeight*s);
+      var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){
+        if (!b || b.size >= file.size) return res({blob: file, name: file.name});
+        res({blob: b, name: file.name.replace(/\.(png|webp|jpe?g|heic)$/i, '') + '.jpg'});
+      }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); res({blob: file, name: file.name}); };
+    img.src = url;
+  });
+}
+function fileName(f){ return f.name && f.name !== 'image.jpg' ? f.name : 'foto-' + isoOf(todayUTC()) + '-' + Math.random().toString(36).slice(2,6) + '.jpg'; }
+
+/* ---------- entry form ---------- */
+var dlg = $('dlg'), form = $('form');
+(function buildTypes(){
+  var box = $('fTypes');
+  TYPES.forEach(function(T, i){
+    var inp = el('input', {type:'radio', name:'ftype', value: T.k, id:'ft' + i});
+    inp.addEventListener('change', function(){ setDlgIcon(T.k); });
+    box.appendChild(el('label', {'for':'ft' + i}, [inp, el('span', null, [tico(T.k), T.k])]));
+  });
+})();
+function setDlgIcon(k){ var T = typeOf(k), d = $('dlgIco'); d.textContent = ''; d.style.background = T.bg; d.style.color = T.fg; d.appendChild(icon(T.ic)); }
+function updateWeekHint(){
+  var v = $('fDate').value, h = $('fWeek'); h.textContent = '';
+  if (!v || !hasProfile()){ h.style.display = 'none'; return; }
+  h.style.display = '';
+  var w = weekOf(v);
+  h.appendChild(icon('cal'));
+  h.appendChild(document.createTextNode(w ? w + 'ª settimana · ' + gaOf(v) + ' · ' + triName(w) : 'Data fuori dal calendario della gravidanza'));
+}
+$('fDate').addEventListener('input', updateWeekHint);
+$('fDate').addEventListener('change', updateWeekHint);
+function fillPlaces(){
+  var dl = $('placeList'); dl.textContent = ''; var seen = {};
+  [data.profile.hosp, data.profile.doc].concat(data.entries.map(function(e){ return e.place; })).forEach(function(p){
+    if (p && !seen[p]){ seen[p] = 1; dl.appendChild(el('option', {value: p})); }
+  });
+}
+function renderPending(){
+  var box = $('fList'); box.textContent = '';
+  var e = editingId ? data.entries.filter(function(x){ return x.id === editingId; })[0] : null;
+  if (e) (e.files || []).forEach(function(fid){
+    var f = data.files[fid]; if (!f) return;
+    var del = !!removeIds[fid];
+    box.appendChild(el('div', {cls:'frow' + (del ? ' del' : '')}, [icon(fileIcon(f)), el('span', {text: f.name}), el('small', {cls:'muted', text: del ? 'da rimuovere' : size(f.size)}),
+      el('button', {cls:'x', type:'button', 'aria-label': (del ? 'Ripristina ' : 'Rimuovi ') + f.name, onclick: function(){ removeIds[fid] = !removeIds[fid]; renderPending(); }}, [icon(del ? 'check' : 'x')])]));
+  });
+  pending.forEach(function(f, i){
+    box.appendChild(el('div', {cls:'frow'}, [icon(/^image\//.test(f.type) ? 'image' : (/pdf/.test(f.type) ? 'pdf' : 'file')), el('span', {text: fileName(f)}), el('small', {cls:'muted', text: 'nuovo · ' + size(f.size)}),
+      el('button', {cls:'x', type:'button', 'aria-label':'Togli ' + f.name, onclick: function(){ pending.splice(i, 1); renderPending(); }}, [icon('x')])]));
+  });
+}
+function addFiles(list){
+  Array.prototype.forEach.call(list || [], function(f){
+    if (f.size > 40*1048576){ $('fMsg').textContent = 'File troppo grande (max 40 MB): ' + f.name; return; }
+    pending.push(f);
+  });
+  renderPending();
+}
+var drop = $('drop');
+drop.addEventListener('click', function(){ $('fFiles').click(); });
+drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('fFiles').click(); } });
+drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', function(){ drop.classList.remove('over'); });
+drop.addEventListener('drop', function(e){ e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); });
+$('fFiles').addEventListener('change', function(){ addFiles(this.files); this.value = ''; });
+
+function openForm(e, presetDate){
+  editingId = e ? e.id : null; pending = []; removeIds = {};
+  $('dlgTitle').textContent = e ? 'Modifica voce' : 'Nuova voce';
+  var type = e ? e.type : 'Visita';
+  Array.prototype.forEach.call(document.querySelectorAll('#fTypes input'), function(r){ r.checked = r.value === type; });
+  setDlgIcon(type);
+  $('fDate').value = e ? e.date : (presetDate || isoOf(todayUTC()));
+  $('fTime').value = e && e.time || '';
+  $('fTitle').value = e ? e.title : '';
+  $('fPlace').value = e && e.place || '';
+  $('fNotes').value = e && e.notes || '';
+  $('fAmount').value = e && e.amount > 0 ? String(e.amount).replace('.', ',') : '';
+  $('fMsg').textContent = '';
+  $('btnOk').disabled = false;
+  fillPlaces(); updateWeekHint(); renderPending();
+  dlg.showModal();
+  if (!isIOS()) $('fTitle').focus();
+}
+$('btnCancel').addEventListener('click', function(){ dlg.close(); });
+$('btnX').addEventListener('click', function(){ dlg.close(); });
+form.addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var date = $('fDate').value, title = $('fTitle').value.trim();
+  if (!validISO(date) || !title){ $('fMsg').textContent = 'Inserisci almeno data e titolo.'; (validISO(date) ? $('fTitle') : $('fDate')).focus(); return; }
+  var checked = document.querySelector('#fTypes input:checked');
+  $('btnOk').disabled = true;
+  $('fMsg').textContent = pending.length ? 'Salvo gli allegati…' : '';
+  var newIds = [];
+  pending.reduce(function(p, f){
+    return p.then(function(){ return shrinkImage(f); }).then(function(r){
+      var id = uid();
+      return blobPut(id, r.blob).then(function(){
+        data.files[id] = {name: r.name === f.name ? fileName(f) : r.name, type: r.blob.type || f.type || 'application/octet-stream', size: r.blob.size};
+        newIds.push(id);
+      });
+    });
+  }, Promise.resolve()).then(function(){
+    var raw = String($('fAmount').value).replace(/[^0-9,.-]/g, '').replace(/\.(?=.*[.,])/g, '').replace(',', '.');
+    var amt = parseFloat(raw);
+    var entry = editingId ? data.entries.filter(function(x){ return x.id === editingId; })[0] : null;
+    var isNew = !entry;
+    if (!entry){ entry = {id: uid(), files: []}; data.entries.push(entry); }
+    var keep = (entry.files || []).filter(function(fid){ if (removeIds[fid]){ delete data.files[fid]; blobDel(fid); return false; } return true; });
+    entry.date = date; entry.time = $('fTime').value || ''; entry.type = checked ? checked.value : 'Altro';
+    entry.title = title; entry.place = $('fPlace').value.trim(); entry.notes = $('fNotes').value.trim();
+    entry.amount = isFinite(amt) && amt > 0 ? Math.round(amt*100)/100 : 0;
+    entry.files = keep.concat(newIds);
+    var w = weekOf(date); if (w) state.openWeeks[w] = true;
+    dlg.close(); changed(isNew ? 'Voce aggiunta.' : 'Voce aggiornata.');
+  }).catch(function(err){
+    newIds.forEach(function(id){ delete data.files[id]; blobDel(id); });
+    $('btnOk').disabled = false;
+    $('fMsg').textContent = 'Errore nel salvare un allegato (spazio esaurito?): ' + (err && err.message || err);
+  });
+});
+function removeEntry(e){
+  var n = (e.files || []).length;
+  if (!window.confirm('Eliminare "' + e.title + '"' + (n ? ' e ' + plural(n, 'allegato', 'allegati') : '') + '?')) return;
+  (e.files || []).forEach(function(fid){ delete data.files[fid]; blobDel(fid); });
+  data.entries = data.entries.filter(function(x){ return x.id !== e.id; });
+  changed('Voce eliminata.');
+}
+
+/* ---------- profile form ---------- */
+var pdlg = $('pdlg');
+function readProfileForm(){
+  return {lmp: $('pLmp').value, edd: $('pEdd').value, useEdd: $('pUse').checked && !!$('pEdd').value,
+    hosp: $('pHosp').value.trim(), hospTel: $('pHospTel').value.trim(), doc: $('pDoc').value.trim(), docTel: $('pDocTel').value.trim(), note: $('pNote').value.trim()};
+}
+function profileError(p){
+  var t = todayUTC();
+  if (!validISO(p.lmp)) return 'Scegli il primo giorno dell\'ultima mestruazione.';
+  var l = parseISO(p.lmp);
+  if (l > t) return 'La data dell\'ultima mestruazione non può essere nel futuro.';
+  if (t - l > 330*DAY) return 'La data è di oltre 47 settimane fa: controlla l\'anno.';
+  if (validISO(p.edd) && Math.abs(parseISO(p.edd) - (l + TERM*DAY)) > 70*DAY) return 'La data del medico è molto lontana da quella calcolata: controllala.';
+  return '';
+}
+function updateCalc(){
+  var p = readProfileForm(), box = $('pCalc'); box.textContent = ''; box.className = 'calc';
+  $('pUseWrap').style.opacity = $('pEdd').value ? '1' : '.5';
+  $('pUse').disabled = !$('pEdd').value;
+  if (!p.lmp){ box.appendChild(document.createTextNode('Scegli la data per vedere settimane e data presunta del parto.')); return; }
+  var err = profileError(p);
+  if (err){ box.className = 'calc err'; box.textContent = err; return; }
+  var m = computeModel(p), t = todayUTC(), i = Math.round((t - m.start) / DAY);
+  box.appendChild(document.createTextNode('Data presunta del parto: '));
+  box.appendChild(el('b', {text: dmy(m.dpp)}));
+  if (m.alt != null) box.appendChild(document.createTextNode(' (' + (m.altLbl === 'indicata dal medico' ? 'dal medico: ' : 'da ultima mestruazione: ') + dmy(m.alt) + ')'));
+  if (i >= 0 && i < NWEEKS*7){ box.appendChild(el('br')); box.appendChild(document.createTextNode('Oggi: ')); box.appendChild(el('b', {text: (Math.floor(i/7)+1) + 'ª settimana'})); box.appendChild(document.createTextNode(' (' + Math.floor(i/7) + '+' + (i%7) + ')')); }
+}
+['pLmp','pEdd','pUse'].forEach(function(id){ $(id).addEventListener('input', updateCalc); $(id).addEventListener('change', updateCalc); });
+function openProfile(focus){
+  var p = data.profile;
+  $('pLmp').value = p.lmp || ''; $('pEdd').value = p.edd || ''; $('pUse').checked = !!p.useEdd;
+  $('pHosp').value = p.hosp || ''; $('pHospTel').value = p.hospTel || ''; $('pDoc').value = p.doc || ''; $('pDocTel').value = p.docTel || ''; $('pNote').value = p.note || '';
+  $('pLmp').max = isoOf(todayUTC());
+  $('pMsg').textContent = '';
+  updateCalc();
+  pdlg.showModal();
+  if (focus === 'team') $('pHosp').focus();
+}
+$('pCancel').addEventListener('click', function(){ pdlg.close(); });
+$('pX').addEventListener('click', function(){ pdlg.close(); });
+$('pform').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var p = readProfileForm(), err = profileError(p);
+  if (err){ $('pMsg').textContent = err; return; }
+  var first = !hasProfile();
+  data.profile = p; applyProfile();
+  state.openWeeks = {}; var tw = weekOf(isoOf(todayUTC())); if (tw) state.openWeeks[tw] = true;
+  pdlg.close(); changed(first ? 'Date impostate.' : 'Profilo aggiornato.');
+});
+
+/* ---------- backup (AES-GCM, chiave da password con PBKDF2) ---------- */
+var ITER = 310000;
+function b64FromBytes(bytes){
+  var s = '', CH = 0x8000;
+  for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
+}
+function bytesFromB64(b64){ var bin = atob(b64), n = bin.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = bin.charCodeAt(i); return a; }
+function blobToB64(b){ return b.arrayBuffer().then(function(buf){ return b64FromBytes(new Uint8Array(buf)); }); }
+function deriveKey(pwd, salt, usage){
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(pwd), 'PBKDF2', false, ['deriveKey']).then(function(base){
+    return crypto.subtle.deriveKey({name:'PBKDF2', salt: salt, iterations: ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, [usage]);
+  });
+}
+function askPassword(mode){
+  return new Promise(function(res){
+    var d = $('pwdDlg'), done = false;
+    $('pwdIco').textContent = ''; $('pwdIco').appendChild(icon('lock'));
+    $('pwdTitle').textContent = mode === 'export' ? 'Proteggi il backup' : 'Backup protetto';
+    $('pwdText').textContent = mode === 'export'
+      ? 'Scegli una password: servirà per ripristinare il backup. Senza password chiunque abbia il file potrebbe leggerne i dati.'
+      : 'Inserisci la password scelta quando hai creato il backup.';
+    $('pwd2Wrap').style.display = mode === 'export' ? '' : 'none';
+    $('pwd1').value = ''; $('pwd2').value = ''; $('pwdMsg').textContent = '';
+    $('pwdOk').textContent = mode === 'export' ? 'Esporta' : 'Apri';
+    function finish(v){ if (done) return; done = true; d.close(); res(v); }
+    $('pwdForm').onsubmit = function(ev){
+      ev.preventDefault();
+      var a = $('pwd1').value, b = $('pwd2').value;
+      if (mode === 'export'){
+        if (!a && !b){ if (window.confirm('Esportare senza password? Chi avrà il file potrà leggere date, note e allegati.')) finish(''); return; }
+        if (a.length < 6){ $('pwdMsg').textContent = 'Usa almeno 6 caratteri.'; return; }
+        if (a !== b){ $('pwdMsg').textContent = 'Le due password non coincidono.'; return; }
+      } else if (!a){ $('pwdMsg').textContent = 'Inserisci la password.'; return; }
+      finish(a);
+    };
+    $('pwdCancel').onclick = function(){ finish(null); };
+    $('pwdX').onclick = function(){ finish(null); };
+    d.onclose = function(){ finish(null); };
+    d.showModal(); $('pwd1').focus();
+  });
+}
+function exportBackup(){
+  askPassword('export').then(function(pwd){
+    if (pwd == null) return;
+    toast('Preparo il backup…');
+    var ids = Object.keys(data.files), blobs = {};
+    return ids.reduce(function(p, id){ return p.then(function(){ return blobGet(id).then(function(b){ return b ? blobToB64(b).then(function(s){ blobs[id] = s; }) : null; }); }); }, Promise.resolve()).then(function(){
+      var payload = JSON.stringify({app:'premamapp', kind:'payload', v:1, created: new Date().toISOString(), data: data, blobs: blobs});
+      if (!pwd) return {app:'premamapp', kind:'backup', v:1, enc:false, payload: JSON.parse(payload)};
+      var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      return deriveKey(pwd, salt, 'encrypt').then(function(key){
+        return crypto.subtle.encrypt({name:'AES-GCM', iv: iv}, key, new TextEncoder().encode(payload));
+      }).then(function(ct){
+        return {app:'premamapp', kind:'backup', v:1, enc:true, alg:'AES-GCM-256', kdf:'PBKDF2-SHA256', iter: ITER, salt: b64FromBytes(salt), iv: b64FromBytes(iv), ct: b64FromBytes(new Uint8Array(ct))};
+      });
+    }).then(function(obj){
+      var blob = new Blob([JSON.stringify(obj)], {type:'application/json'});
+      return shareOrDownload(blob, 'Premamapp-backup-' + isoOf(todayUTC()) + '.json', 'Backup Premamapp').then(function(ok){
+        if (!ok) return;
+        data.meta.lastBackup = new Date().toISOString(); persist(); renderView();
+        toast('Backup pronto. Conservalo insieme alla password.');
+      });
+    });
+  }).catch(function(err){ toast('Backup non riuscito: ' + (err && err.message || err)); });
+}
+function startImport(){ $('impFile').value = ''; $('impFile').click(); }
+$('impFile').addEventListener('change', function(){
+  var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+  f.text().then(function(text){
+    var t = text.trim();
+    if (t.charAt(0) === '<'){
+      var S = '<script id="da' + 'ti" type="application/json">', i = t.indexOf(S), j = i >= 0 ? t.indexOf('<' + '/script>', i) : -1;
+      if (i < 0 || j < 0) throw new Error('il file HTML non contiene dati di MartinApp o Premamapp');
+      var old = JSON.parse(t.slice(i + S.length, j));
+      var blobs = {}, files = {};
+      Object.keys(old.files || {}).forEach(function(id){ var o = old.files[id]; if (o && o.b64){ blobs[id] = o.b64; files[id] = {name:o.name, type:o.type, size:o.size}; } });
+      return {data: {v:4, meta:{}, profile: old.profile || {}, entries: old.entries || [], files: files}, blobs: blobs, from:'html'};
+    }
+    var obj = JSON.parse(t);
+    if (!obj || obj.app !== 'premamapp' || obj.kind !== 'backup') throw new Error('non è un backup di Premamapp');
+    if (!obj.enc) return obj.payload;
+    return askPassword('import').then(function(pwd){
+      if (pwd == null) return null;
+      return deriveKey(pwd, bytesFromB64(obj.salt), 'decrypt').then(function(key){
+        return crypto.subtle.decrypt({name:'AES-GCM', iv: bytesFromB64(obj.iv)}, key, bytesFromB64(obj.ct));
+      }).then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); }, function(){ throw new Error('password errata o file danneggiato'); });
+    });
+  }).then(function(pl){
+    if (!pl) return;
+    var d = pl.data || {}, ne = (d.entries || []).length, nf = Object.keys(d.files || {}).length;
+    if (!Array.isArray(d.entries)) throw new Error('dati non validi');
+    var msg = 'Ripristinare ' + plural(ne, 'voce', 'voci') + ' e ' + plural(nf, 'allegato', 'allegati') + '?' + (data.entries.length || hasProfile() ? '\nI dati attuali su questo dispositivo verranno sostituiti.' : '');
+    if (!window.confirm(msg)) return;
+    var meta = {hideInstall: data.meta.hideInstall, onboarded: true, lastBackup: (d.meta && d.meta.lastBackup) || null};
+    return clearAll().then(function(){
+      var ids = Object.keys(d.files || {});
+      return ids.reduce(function(p, id){ return p.then(function(){
+        var b64 = pl.blobs && pl.blobs[id]; if (!b64){ delete d.files[id]; return; }
+        return blobPut(id, new Blob([bytesFromB64(b64)], {type: d.files[id].type || 'application/octet-stream'}));
+      }); }, Promise.resolve());
+    }).then(function(){
+      data = {v:4, meta: meta, profile: d.profile || {}, entries: d.entries, files: d.files || {}};
+      data.entries.forEach(function(e){ e.files = (e.files || []).filter(function(id){ return data.files[id]; }); });
+      applyProfile(); state.openWeeks = {}; var tw = weekOf(isoOf(todayUTC())); if (tw) state.openWeeks[tw] = true;
+      persist(); go('home');
+      toast(hasProfile() ? 'Dati ripristinati.' : 'Dati ripristinati: ora imposta le date nel Profilo.');
+      if (!hasProfile()) openProfile();
+    });
+  }).catch(function(err){ toast('Ripristino non riuscito: ' + (err && err.message || err)); });
+});
+
+/* ---------- print ---------- */
+function buildPrint(){
+  var p = $('print'); p.textContent = '';
+  if (!hasProfile()) return;
+  var byWeek = {};
+  sorted(data.entries).forEach(function(e){ var w = weekOf(e.date); if (w) (byWeek[w] = byWeek[w] || []).push(e); });
+  var TB = {1:['#DCEAF2','#14313F'], 2:['#F7DDB8','#4A2C06'], 3:['#2F5D7C','#FFFFFF']};
+  var pg = el('div', {cls:'pg'}, [
+    el('h1', {text:'Calendario della gravidanza'}),
+    el('div', {cls:'pfacts', text: datesLine()}),
+    el('div', {cls:'plegend'}, [
+      el('span', null, [el('i', {cls:'sw', style:'background:#DCEAF2;border:1px solid #9DB8C7'}), el('b', {text:'I trimestre'}), ' sett. 1–14 (fino a 13+6)']),
+      el('span', null, [el('i', {cls:'sw', style:'background:#F7DDB8;border:1px solid #D4AE7A'}), el('b', {text:'II trimestre'}), ' sett. 15–28 (14+0 → 27+6)']),
+      el('span', null, [el('i', {cls:'sw', style:'background:#2F5D7C'}), el('b', {text:'III trimestre'}), ' sett. 29–42 (da 28+0)'])
+    ])
+  ]);
+  var cols = el('div', {cls:'pcols'});
+  [[1,21],[22,42]].forEach(function(c){
+    var a = wStart(c[0]), b = wStart(c[1]) + 6*DAY;
+    var col = el('div', null, [el('div', {cls:'pch'}, [el('span', {text: 'Sett. ' + c[0] + '–' + c[1] + ' · ' + monY(a) + ' – ' + monY(b)}), el('span', {style:'font-weight:500;color:#555', text:'Appuntamenti'})])]);
+    for (var w = c[0]; w <= c[1]; w++){
+      var pw = el('div', {cls:'pw'}), nt = weekNotes(w);
+      if (nt) pw.appendChild(el('span', {cls:'note', text: nt + (byWeek[w] ? ' · ' : '')}));
+      (byWeek[w] || []).forEach(function(e, i){ var d = dObj(e.date); pw.appendChild(document.createTextNode((i ? '; ' : '') + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth()+1) + (e.time ? ' h' + e.time : '') + ' ' + e.title)); });
+      var tb = TB[tri(w)];
+      col.appendChild(el('div', {cls:'pr'}, [
+        el('div', {cls:'pb', style:'background:' + tb[0] + ';color:' + tb[1], text: w + 'ª'}),
+        el('div', {cls:'pd'}, [el('b', {text: weekRange(w)}), el('small', {text: (w-1) + '+0 → ' + (w-1) + '+6'})]),
+        pw
+      ]));
+    }
+    cols.appendChild(col);
+  });
+  pg.appendChild(cols);
+  pg.appendChild(el('div', {cls:'pfoot', text:'Ogni settimana inizia di ' + GGL[new Date(START).getUTCDay()] + '. La 12ª settimana = 11+0 → 11+6 (settimane compiute + giorni). Trimestri: I fino a 13+6, II da 14+0 a 27+6, III da 28+0. Date indicative: fanno fede le indicazioni del medico.'}));
+  p.appendChild(pg);
+}
+function doPrint(){ if (!hasProfile()){ openProfile(); return; } buildPrint(); try { window.print(); } catch(e){ toast('Stampa non disponibile qui: usa il computer.'); } }
+window.addEventListener('beforeprint', buildPrint);
+
+/* ---------- welcome ---------- */
+function showWelcome(){
+  var box = $('wSteps'); box.textContent = '';
+  [['cal','#FDEBD8','#7A3E0B','Imposta le date','Scegli dal calendario l\'ultima mestruazione; se vuoi, aggiungi la data del medico, la struttura e chi ti segue.'],
+   ['plus','#E3EEF6','#1F4E6B','Aggiungi voci e allegati','Visite, ecografie, esami e note; fotografa i referti o allega i PDF.'],
+   ['lock','#FCE4EC','#86233F','Privato per davvero','Niente account e nessun invio di dati: tutto resta nella memoria del telefono e si salva da solo.'],
+   ['box','#FDEBD8','#7A3E0B','Fai il backup','Ogni tanto esporta un backup protetto da password: è la tua copia di sicurezza.']
+  ].forEach(function(s){ box.appendChild(el('div', {cls:'wstep'}, [gIcon(s[0], s[1], s[2]), el('div', null, [el('b', {text: s[3]}), el('span', {text: s[4]})])])); });
+  box.appendChild(el('div', {cls:'notice', style:'margin-top:4px'}, [icon('info'), el('span', {text: DISCLAIMER})]));
+  $('wGo').textContent = hasProfile() ? 'Chiudi' : 'Imposta le date';
+  $('welcome').showModal();
+}
+$('wGo').addEventListener('click', function(){ data.meta.onboarded = true; persist(); $('welcome').close(); if (!hasProfile()) openProfile(); });
+$('wGuide').addEventListener('click', function(){ data.meta.onboarded = true; persist(); $('welcome').close(); go('guide'); });
+
+/* ---------- init ---------- */
+$('logoSlot').appendChild(logo());
+$('wLogo').appendChild(logo());
+$('btnHelp').appendChild(icon('help'));
+$('btnPrint').appendChild(icon('print'));
+$('fabIco').appendChild(icon('plus'));
+$('btnX').appendChild(icon('x'));
+$('pX').appendChild(icon('x'));
+$('pwdX').appendChild(icon('x'));
+$('vX').appendChild(icon('x'));
+$('pIco').appendChild(icon('cal'));
+$('dropIco').appendChild(icon('upload'));
+$('btnHelp').addEventListener('click', function(){ go('guide'); });
+$('btnPrint').addEventListener('click', doPrint);
+$('fab').addEventListener('click', function(){ openForm(null); });
+setOk('ok');
+
+kvGet('data').then(function(d){
+  if (d && Array.isArray(d.entries)){ data = d; if (!data.meta) data.meta = {}; if (!data.profile) data.profile = {}; if (!data.files) data.files = {}; }
+}).catch(function(err){
+  console.error(err); setOk('err');
+  toast('Archiviazione non disponibile: in modalità privata i dati non vengono salvati.');
+}).then(function(){
+  applyProfile();
+  var tw0 = weekOf(isoOf(todayUTC())); if (tw0) state.openWeeks[tw0] = true;
+  renderTabs(); renderView();
+  if (!data.meta.onboarded) showWelcome();
+});
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:'){
+  navigator.serviceWorker.register('sw.js').catch(function(err){ console.warn('SW', err); });
+}
+})();
+</script>
+</body>
+</html>
